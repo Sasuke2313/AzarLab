@@ -15,6 +15,7 @@
   .xp{color:#58cc02;font-weight:900}
   .card{background:white;margin-top:16px;padding:20px;border-radius:20px;box-shadow:0 4px 16px #0001}
   .tag{background:#ddf4ff;color:#1cb0f6;font-weight:800;padding:4px 10px;border-radius:99px;font-size:12px;display:inline-block}
+  .tag.maestro{background:#ffe8a3;color:#b8860b}
   h2{font-size:19px;line-height:1.4}
   .formula{background:#f7f7f7;padding:10px;border-radius:12px;font-size:13px;color:#555;margin:10px 0;white-space:pre-wrap}
   .opt{width:100%;padding:14px;margin:8px 0;border:2px solid #e5e5e5;border-radius:14px;background:white;font-size:16px;font-weight:700;cursor:pointer;text-align:left}
@@ -53,6 +54,10 @@
   <option value="conjuntos">Nivel 0: Teoría de Conjuntos</option>
   <option value="discreta">Nivel 1: Variables Discretas (Binomial / Poisson)</option>
   <option value="continua">Nivel 2: Variables Continuas (Uniforme)</option>
+  <option value="literales">Nivel 3: Con Literales (a, b, c, n, m)</option>
+  <option value="reales_discretos">Nivel 4: Casos Reales Discretos 🏭🏥</option>
+  <option value="reales_continuos">Nivel 5: Casos Reales Continuos 🚌⏱️</option>
+  <option value="maestro">👑 Nivel Maestro: De todo un poco</option>
 </select>
 
 <div class="footer">
@@ -75,18 +80,37 @@ function comb(n,k){ return fact(n)/(fact(k)*fact(n-k)); }
 function binom(n,k,p){ return comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); }
 function poisson(lam,k){ return Math.exp(-lam)*Math.pow(lam,k)/fact(k); }
 function mezclar(a){ return a.sort(()=>Math.random()-0.5); }
+
 let respuestaCorrecta = 0;
+let opcionesActual = [];
 let nivelActual = 'conjuntos';
+let esMaestro = false;
 function cambiarNivel(){ nivelActual = document.getElementById('nivel').value; siguiente(); }
 function generarConjunto(){
   let nums = [1,2,3,4,5,6,7,8].sort(()=>Math.random()-0.5).slice(0, 3+Math.floor(Math.random()*2));
   return new Set(nums.sort((a,b)=>a-b));
 }
 function setToStr(s){ return "{" + [...s].join(", ") + "}"; }
+function opsNumericas(correcta){
+  let s = new Set([correcta]);
+  while(s.size < 4){
+    let f = Math.round((correcta + (Math.random()-0.5)*0.3)*1000)/1000;
+    if(f>=0 && f<=1) s.add(f);
+  }
+  return [...s];
+}
+
 function siguiente(){
   document.getElementById('msg').textContent='';
-  let pregunta, ayuda, correcta, tema;
-  if(nivelActual==='conjuntos'){
+  let pregunta, ayuda, correcta, tema, ops = [];
+  esMaestro = (nivelActual === 'maestro');
+  let nivelEfectivo = nivelActual;
+  if(esMaestro){
+    let pool = ['conjuntos','discreta','continua','literales','reales_discretos','reales_continuos'];
+    nivelEfectivo = pool[Math.floor(Math.random()*pool.length)];
+  }
+
+  if(nivelEfectivo==='conjuntos'){
     let U = new Set([1,2,3,4,5,6,7,8]);
     let A = generarConjunto();
     let B = generarConjunto();
@@ -118,7 +142,11 @@ function siguiente(){
       ayuda = `Fórmula clave: |A ∪ B| = |A| + |B| - |A ∩ B|\n= ${A.size} + ${B.size} - ${inter.size} = ${unionSize}`;
       correcta = unionSize; tema = 'NIVEL 0 - FÓRMULA DE UNIÓN';
     }
-  } else if(nivelActual==='discreta'){
+    let s = new Set([correcta]);
+    while(s.size < 4){ let f = correcta + Math.floor(Math.random()*5)-2; if(f<0) f=correcta+1; if(f>=0) s.add(f); }
+    ops = [...s];
+
+  } else if(nivelEfectivo==='discreta'){
     if(Math.random()<0.5){
       const n = 5 + Math.floor(Math.random()*5);
       const k = 1 + Math.floor(Math.random()*3);
@@ -134,7 +162,9 @@ function siguiente(){
       ayuda = `Poisson: P(X=${k}) = e^-${lam} * ${lam}^${k} / ${k}!`;
       tema = 'NIVEL 1 - POISSON';
     }
-  } else {
+    ops = opsNumericas(correcta);
+
+  } else if(nivelEfectivo==='continua'){
     const a = 0, b = 10 + Math.floor(Math.random()*10);
     const x1 = 2 + Math.floor(Math.random()*3);
     const x2 = x1 + 2 + Math.floor(Math.random()*3);
@@ -142,29 +172,129 @@ function siguiente(){
     pregunta = `X ~ Uniforme(${a}, ${b}). ¿Cuál es P(${x1} < X < ${x2})?`;
     ayuda = `Uniforme: P = (${x2}-${x1})/(${b}-${a})`;
     tema = 'NIVEL 2 - UNIFORME CONTINUA';
+    ops = opsNumericas(correcta);
+
+  } else if(nivelEfectivo==='literales'){
+    let tipo = Math.floor(Math.random()*5);
+    if(tipo===0){
+      pregunta = `Si P(A) = a, P(B) = b y P(A ∩ B) = c. ¿Cuánto es P(A ∪ B)?`;
+      ayuda = `P(A ∪ B) = P(A) + P(B) - P(A ∩ B) = a + b - c`;
+      correcta = "a + b - c"; tema = 'NIVEL 3 - UNIÓN CON LITERALES';
+      ops = ["a + b - c", "a + b + c", "a - b + c", "a * b"];
+    } else if(tipo===1){
+      pregunta = `Si P(A) = p. ¿Cuánto es P(Aᶜ)?`;
+      ayuda = `P(Aᶜ) = 1 - P(A) = 1 - p`;
+      correcta = "1 - p"; tema = 'NIVEL 3 - COMPLEMENTO LITERAL';
+      ops = ["1 - p", "1 + p", "p - 1", "p"];
+    } else if(tipo===2){
+      pregunta = `Si |A| = n, |B| = m y |A ∩ B| = k. ¿Cuánto es |A ∪ B|?`;
+      ayuda = `|A ∪ B| = |A| + |B| - |A ∩ B| = n + m - k`;
+      correcta = "n + m - k"; tema = 'NIVEL 3 - CARDINALIDAD LITERAL';
+      ops = ["n + m - k", "n + m + k", "n - m + k", "n * m"];
+    } else if(tipo===3){
+      pregunta = `Si P(A) = a y P(A ∩ B) = c. ¿Cuánto es P(A - B)?`;
+      ayuda = `P(A - B) = P(A) - P(A ∩ B) = a - c`;
+      correcta = "a - c"; tema = 'NIVEL 3 - DIFERENCIA LITERAL';
+      ops = ["a - c", "a + c", "c - a", "a * c"];
+    } else {
+      pregunta = `Si P(A ∩ B) = c y P(B) = b. ¿Cuánto es P(A | B)?`;
+      ayuda = `P(A | B) = P(A ∩ B) / P(B) = c / b`;
+      correcta = "c / b"; tema = 'NIVEL 3 - CONDICIONAL LITERAL';
+      ops = ["c / b", "b / c", "b - c", "b + c"];
+    }
+
+  } else if(nivelEfectivo==='reales_discretos'){
+    let tipo = Math.floor(Math.random()*6);
+    if(tipo===0){
+      correcta = Math.round(binom(5,2,0.1)*1000)/1000;
+      pregunta = `🏭 En una fábrica el 10% de los focos sale defectuoso. Si revisas 5 focos, ¿probabilidad de que exactamente 2 salgan defectuosos?`;
+      ayuda = `Binomial real: n=5, k=2, p=0.10\nP = C(5,2) * 0.1² * 0.9³ = ${correcta}`;
+      tema = 'NIVEL 4 - FÁBRICA / BINOMIAL';
+    } else if(tipo===1){
+      correcta = Math.round(poisson(3,2)*1000)/1000;
+      pregunta = `🏥 En urgencias llegan en promedio 3 pacientes por hora. ¿Probabilidad de que en la próxima hora lleguen exactamente 2?`;
+      ayuda = `Poisson real: λ=3, k=2\nP = e^-3 * 3² / 2! = ${correcta}`;
+      tema = 'NIVEL 4 - HOSPITAL / POISSON';
+    } else if(tipo===2){
+      correcta = Math.round(binom(3,2,0.6)*1000)/1000;
+      pregunta = `📊 El 60% de los estudiantes prefiere clases en línea. Si eliges 3 al azar, ¿probabilidad de que exactamente 2 la prefieran?`;
+      ayuda = `Binomial real: n=3, k=2, p=0.60\nP = C(3,2) * 0.6² * 0.4¹ = ${correcta}`;
+      tema = 'NIVEL 4 - ENCUESTA / BINOMIAL';
+    } else if(tipo===3){
+      correcta = Math.round((2/6)*1000)/1000;
+      pregunta = `🎲 Lanzas un dado normal. ¿Probabilidad de que salga un número mayor que 4? (o sea 5 o 6)`;
+      ayuda = `Casos favorables = 2 (5,6) / Casos totales = 6\nP = 2/6 = ${correcta}`;
+      tema = 'NIVEL 4 - DADO / CLÁSICA';
+    } else if(tipo===4){
+      correcta = Math.round(binom(4,1,0.5)*1000)/1000;
+      pregunta = `🪙 Lanzas 4 monedas. ¿Probabilidad de que salga exactamente 1 águila?`;
+      ayuda = `Binomial real: n=4, k=1, p=0.5\nP = C(4,1) * 0.5¹ * 0.5³ = ${correcta}`;
+      tema = 'NIVEL 4 - MONEDAS / BINOMIAL';
+    } else {
+      correcta = Math.round(poisson(2,0)*1000)/1000;
+      pregunta = `📦 En una tienda llegan en promedio 2 quejas por día. ¿Probabilidad de que hoy no llegue ninguna queja?`;
+      ayuda = `Poisson real: λ=2, k=0\nP = e^-2 * 2⁰ / 0! = ${correcta}`;
+      tema = 'NIVEL 4 - QUEJAS / POISSON';
+    }
+    ops = opsNumericas(correcta);
+
+  } else if(nivelEfectivo==='reales_continuos'){
+    let tipo = Math.floor(Math.random()*6);
+    if(tipo===0){
+      correcta = Math.round((5/15)*1000)/1000;
+      pregunta = `🚌 El camión pasa cada 15 minutos, llegas en un momento al azar. ¿Probabilidad de que esperes entre 5 y 10 minutos?`;
+      ayuda = `Uniforme(0,15): P(5 < X < 10) = (10-5)/15 = 5/15 = ${correcta}`;
+      tema = 'NIVEL 5 - CAMIÓN / UNIFORME';
+    } else if(tipo===1){
+      correcta = Math.round((4/10)*1000)/1000;
+      pregunta = `📞 Una llamada dura entre 0 y 10 minutos, al azar. ¿Probabilidad de que dure entre 3 y 7 minutos?`;
+      ayuda = `Uniforme(0,10): P(3 < X < 7) = (7-3)/10 = 4/10 = ${correcta}`;
+      tema = 'NIVEL 5 - LLAMADA / UNIFORME';
+    } else if(tipo===2){
+      correcta = Math.round((30/60)*1000)/1000;
+      pregunta = `🚦 Llegas a un semáforo que está en verde entre 0 y 60 segundos al azar. ¿Probabilidad de que te toque entre 10 y 40 segundos de espera?`;
+      ayuda = `Uniforme(0,60): P(10 < X < 40) = (40-10)/60 = 30/60 = ${correcta}`;
+      tema = 'NIVEL 5 - SEMÁFORO / UNIFORME';
+    } else if(tipo===3){
+      correcta = 0.68;
+      pregunta = `📏 La estatura de los alumnos es Normal con media 170 cm y desviación 10 cm. ¿Probabilidad de que un alumno mida entre 160 y 180 cm? (entre -1σ y +1σ)`;
+      ayuda = `Regla 68-95-99: Entre -1σ y +1σ está el 68%\nP = 0.68`;
+      tema = 'NIVEL 5 - ESTATURA / NORMAL';
+    } else if(tipo===4){
+      correcta = Math.round((5/20)*1000)/1000;
+      pregunta = `🚕 El taxi tarda entre 0 y 20 minutos en llegar. ¿Probabilidad de que tarde entre 5 y 10 minutos?`;
+      ayuda = `Uniforme(0,20): P(5 < X < 10) = (10-5)/20 = 5/20 = ${correcta}`;
+      tema = 'NIVEL 5 - TAXI / UNIFORME';
+    } else {
+      correcta = 0.95;
+      pregunta = `🧪 Un proceso es Normal con media 100 y desviación 5. ¿Probabilidad de que un valor caiga entre 90 y 110? (entre -2σ y +2σ)`;
+      ayuda = `Regla 68-95-99: Entre -2σ y +2σ está el 95%\nP = 0.95`;
+      tema = 'NIVEL 5 - PROCESO / NORMAL';
+    }
+    ops = opsNumericas(correcta);
   }
+
+  if(esMaestro){
+    tema = '👑 MAESTRO - ' + tema;
+    document.getElementById('tema').className = 'tag maestro';
+  } else {
+    document.getElementById('tema').className = 'tag';
+  }
+
   respuestaCorrecta = correcta;
+  opcionesActual = mezclar(ops);
   document.getElementById('pregunta').textContent = pregunta;
   document.getElementById('ayuda').textContent = ayuda;
   document.getElementById('tema').textContent = tema;
-  let ops = new Set([respuestaCorrecta]);
-  while(ops.size < 4){
-    let falso;
-    if(nivelActual==='conjuntos'){
-      falso = respuestaCorrecta + Math.floor(Math.random()*5)-2;
-      if(falso<0) falso = respuestaCorrecta + 1;
-    } else {
-      falso = Math.round((respuestaCorrecta + (Math.random()-0.5)*0.3)*1000)/1000;
-    }
-    if(falso>=0 && falso!==respuestaCorrecta) ops.add(falso);
-  }
-  let arr = mezclar([...ops]);
-  document.getElementById('opciones').innerHTML = arr.map(v=>`<button class="opt" onclick="responder(${v}, this)">${v}</button>`).join('');
+  document.getElementById('opciones').innerHTML = opcionesActual.map((v,i)=>`<button class="opt" onclick="responderIdx(${i}, this)">${v}</button>`).join('');
 }
-function responder(valor, btn){
+
+function responderIdx(i, btn){
+  let valor = opcionesActual[i];
   if(valor === respuestaCorrecta){
-    document.getElementById('msg').innerHTML = '<span class="good">¡Correcto! +10 XP 🎉</span>';
-    xp += 10; racha++; btn.style.background='#d7ffb8'; btn.style.borderColor='#58cc02';
+    let puntos = esMaestro ? 20 : 10;
+    document.getElementById('msg').innerHTML = `<span class="good">¡Correcto! +${puntos} XP 🎉</span>`;
+    xp += puntos; racha++; btn.style.background='#d7ffb8'; btn.style.borderColor='#58cc02';
   } else {
     document.getElementById('msg').innerHTML = `<span class="bad">Mal 😢 Era ${respuestaCorrecta}. Sin penalización, sigue intentando.</span>`;
     racha = 0; btn.style.background='#ffdfe0'; btn.style.borderColor='#ff4b4b';
