@@ -30,6 +30,7 @@
   .footer{text-align:center;margin-top:20px;padding:16px 0;border-top:2px solid #e5e5e5}
   .footer b{font-size:15px;color:#222}
   .footer p{font-size:12px;color:#999;margin:4px 0 0}
+  .banco{font-size:11px;color:#888;text-align:center;margin-top:6px;font-weight:700}
 </style>
 </head>
 <body>
@@ -51,60 +52,145 @@
   <div id="opciones"></div>
   <div id="msg"></div>
   <button class="btn" onclick="siguienteSeguro()">SIGUIENTE ➜</button>
+  <div class="banco" id="banco">Banco: 50+ ejercicios en este nivel</div>
 </div>
 
 <select id="nivel" onchange="cambiarNivel()">
-  <option value="conjuntos">Nivel 0: Teoría de Conjuntos</option>
-  <option value="discreta">Nivel 1: Variables Discretas</option>
-  <option value="continua">Nivel 2: Variables Continuas</option>
-  <option value="nivel25">Nivel 2.5: Reconocer Distribuciones + Condiciones Discretas 📝 EXAMEN</option>
-  <option value="literales">Nivel 3: Con Literales (a, b, c, n, m)</option>
-  <option value="nivel35">Nivel 3.5: Condiciones Continuas f(x) ≥ 0 y ∫ = 1 📝 EXAMEN</option>
-  <option value="reales_discretos">Nivel 4: Casos Reales Discretos 🏭🏥</option>
-  <option value="reales_continuos">Nivel 5: Casos Reales Continuos 🚌⏱️</option>
-  <option value="maestro">👑 Nivel Maestro: De todo un poco</option>
+  <option value="conjuntos">Nivel 0: Conjuntos (50+)</option>
+  <option value="discreta">Nivel 1: Variables Discretas (50+)</option>
+  <option value="continua">Nivel 2: Variables Continuas (50+)</option>
+  <option value="nivel25">Nivel 2.5: Reconocer + Condiciones Discretas (50+) 📝 EXAMEN</option>
+  <option value="literales">Nivel 3: Con Literales (50+)</option>
+  <option value="nivel35">Nivel 3.5: Condiciones Continuas (50+) 📝 EXAMEN</option>
+  <option value="reales_discretos">Nivel 4: Casos Reales Discretos (50+)</option>
+  <option value="reales_continuos">Nivel 5: Casos Reales Continuos (50+)</option>
+  <option value="maestro">👑 Nivel Maestro: 400+ de todo</option>
 </select>
 
 <div class="footer">
   <b>Hecho por Christian Lagunes</b>
   <p>AzarLab • Modo práctica ilimitada • Sin vidas</p>
   <p>© 2026 Christian Lagunes - Todos los derechos reservados</p>
-  <p style="color:#1cb0f6;font-weight:800">v13 - SIN SPOILER EN TODOS</p>
+  <p style="color:#1cb0f6;font-weight:800">v14 - 50+ POR NIVEL</p>
 </div>
 
 <script>
 var xp=0, racha=0;
 try{ xp=parseInt(localStorage.getItem('xp'))||0; racha=parseInt(localStorage.getItem('racha'))||0; }catch(e){}
-function guardar(){
-  try{ localStorage.setItem('xp',xp); localStorage.setItem('racha',racha); }catch(e){}
-  document.getElementById('xp').textContent=xp;
-  document.getElementById('streak').textContent=racha;
-}
+function guardar(){ try{ localStorage.setItem('xp',xp); localStorage.setItem('racha',racha); }catch(e){}
+  document.getElementById('xp').textContent=xp; document.getElementById('streak').textContent=racha; }
 function fact(n){ return n<=1?1:n*fact(n-1); }
 function comb(n,k){ return fact(n)/(fact(k)*fact(n-k)); }
 function binom(n,k,p){ return comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); }
 function poisson(lam,k){ return Math.exp(-lam)*Math.pow(lam,k)/fact(k); }
 function mezclar(a){ return a.sort(function(){ return Math.random()-0.5; }); }
-function mostrarPista(){
-  document.getElementById('ayudaBox').style.display='block';
-  var b=document.getElementById('btnPista'); b.textContent='💡 PISTA: Solo fórmula, tú calcula'; b.disabled=true;
-}
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function mostrarPista(){ document.getElementById('ayudaBox').style.display='block'; var b=document.getElementById('btnPista'); b.textContent='💡 PISTA: Solo fórmula, tú calcula'; b.disabled=true; }
 var respuestaCorrecta=0, opcionesActual=[], nivelActual='conjuntos', esMaestro=false;
 function cambiarNivel(){ nivelActual=document.getElementById('nivel').value; siguienteSeguro(); }
-function generarConjuntoArr(){
-  var base=[1,2,3,4,5,6,7,8]; base.sort(function(){ return Math.random()-0.5; });
-  return base.slice(0,3+Math.floor(Math.random()*2)).sort(function(a,b){ return a-b; });
-}
+function generarConjuntoArr(){ var base=[1,2,3,4,5,6,7,8,9,10,11,12]; base.sort(function(){ return Math.random()-0.5; }); return base.slice(0,3+Math.floor(Math.random()*4)).sort(function(a,b){ return a-b; }); }
 function arrToStr(a){ return "{"+a.join(", ")+"}"; }
 function intersect(a,b){ return a.filter(function(x){ return b.indexOf(x)!==-1; }); }
 function unionArr(a,b){ var u=a.slice(); b.forEach(function(x){ if(u.indexOf(x)===-1) u.push(x); }); return u.sort(function(x,y){ return x-y; }); }
 function diffArr(a,b){ return a.filter(function(x){ return b.indexOf(x)===-1; }); }
-function opsNumericas(c){
-  var seen={}; seen[c]=true; var arr=[c];
-  while(arr.length<4){ var f=Math.round((c+(Math.random()-0.5)*0.3)*1000)/1000; if(f>=0&&f<=1&&!seen[f]){ seen[f]=true; arr.push(f); } }
-  return arr;
-}
+function opsNumericas(c){ var seen={}; seen[c]=true; var arr=[c]; while(arr.length<4){ var f=Math.round((c+(Math.random()-0.5)*0.4)*1000)/1000; if(f>=0&&f<=1&&!seen[f]){ seen[f]=true; arr.push(f); } } return arr; }
 function siguienteSeguro(){ try{ siguiente(); }catch(err){ document.getElementById('pregunta').textContent='Error: '+err.message; document.getElementById('opciones').innerHTML='<button class="opt" onclick="siguienteSeguro()">Reintentar 🔄</button>'; } }
+
+// ===== BANCOS 50+ POR NIVEL =====
+// Nivel 1 y 4: 10 contextos x 5 valores = 50+
+var ctxBinom=[
+  {t:"monedas",txt:"Lanzas {n} monedas. ¿Probabilidad de que salgan exactamente {k} águilas?",p:0.5},
+  {t:"dados",txt:"Lanzas {n} dados. ¿Probabilidad de que salgan exactamente {k} seises?",p:1/6},
+  {t:"focos",txt:"El 10% de los focos sale defectuoso. Revisas {n} focos. ¿Probabilidad de que exactamente {k} salgan defectuosos?",p:0.1},
+  {t:"examen",txt:"En un examen de {n} preguntas con 4 opciones, adivinas todo. ¿Probabilidad de acertar exactamente {k}?",p:0.25},
+  {t:"encuesta",txt:"El 60% prefiere clases en línea. Eliges {n} al azar. ¿Probabilidad de que exactamente {k} la prefieran?",p:0.6},
+  {t:"vacunas",txt:"Una vacuna funciona el 90% de las veces. Se aplica a {n} personas. ¿Probabilidad de que funcione en exactamente {k}?",p:0.9},
+  {t:"ventas",txt:"Un vendedor cierra venta el 30% de las veces. Visita a {n} clientes. ¿Probabilidad de cerrar exactamente {k} ventas?",p:0.3},
+  {t:"defectos",txt:"El 20% de las piezas sale defectuosa. Revisas {n} piezas. ¿Probabilidad de que exactamente {k} salgan defectuosas?",p:0.2},
+  {t:"lluvias",txt:"La probabilidad de lluvia un día es 0.4. En {n} días, ¿probabilidad de que llueva exactamente {k} días?",p:0.4},
+  {t:"baterias",txt:"El 80% de las baterías dura más de un año. Revisas {n}. ¿Probabilidad de que exactamente {k} duren más de un año?",p:0.8}
+];
+var ctxPoisson=[
+  {t:"tienda",txt:"En una tienda llegan en promedio {lam} clientes por hora. ¿Probabilidad de que lleguen exactamente {k} en una hora?",lam:2},
+  {t:"hospital",txt:"En urgencias llegan en promedio {lam} pacientes por hora. ¿Probabilidad de que lleguen exactamente {k}?",lam:3},
+  {t:"quejas",txt:"Llegan en promedio {lam} quejas por día. ¿Probabilidad de que hoy lleguen exactamente {k}?",lam:2},
+  {t:"llamadas",txt:"Un call center recibe en promedio {lam} llamadas por minuto. ¿Probabilidad de recibir exactamente {k} en un minuto?",lam:4},
+  {t:"accidentes",txt:"En una avenida hay en promedio {lam} accidentes por semana. ¿Probabilidad de que haya exactamente {k} esta semana?",lam:1},
+  {t:"errores",txt:"Un libro tiene en promedio {lam} errores por página. ¿Probabilidad de que una página tenga exactamente {k} errores?",lam:2},
+  {t:"defectos2",txt:"En una fábrica salen en promedio {lam} piezas defectuosas por hora. ¿Probabilidad de que salgan exactamente {k}?",lam:3},
+  {t:"correos",txt:"Recibes en promedio {lam} correos spam por hora. ¿Probabilidad de recibir exactamente {k} en una hora?",lam:5},
+  {t:"bacterias",txt:"En una muestra hay en promedio {lam} bacterias por ml. ¿Probabilidad de encontrar exactamente {k}?",lam:4},
+  {t:"sismos",txt:"En una zona hay en promedio {lam} sismos por año. ¿Probabilidad de que haya exactamente {k} este año?",lam:2}
+];
+// Nivel 2 y 5: 10 contextos x 5 rangos = 50+
+var ctxUniforme=[
+  {txt:"El camión pasa cada {b} minutos. ¿Probabilidad de esperar entre {x1} y {x2} minutos?",b:15},
+  {txt:"Una llamada dura entre 0 y {b} minutos. ¿Probabilidad de que dure entre {x1} y {x2} minutos?",b:10},
+  {txt:"El taxi tarda entre 0 y {b} minutos. ¿Probabilidad de que tarde entre {x1} y {x2} minutos?",b:20},
+  {txt:"Un semáforo está en verde entre 0 y {b} segundos. ¿Probabilidad de que te toque entre {x1} y {x2} segundos?",b:60},
+  {txt:"Un elevador tarda entre 0 y {b} segundos. ¿Probabilidad de que tarde entre {x1} y {x2} segundos?",b:30},
+  {txt:"Una impresora tarda entre 0 y {b} minutos en imprimir. ¿Probabilidad de que tarde entre {x1} y {x2}?",b:12},
+  {txt:"Llegas a una fila que dura entre 0 y {b} minutos. ¿Probabilidad de esperar entre {x1} y {x2} minutos?",b:25},
+  {txt:"Un microondas calienta entre 0 y {b} segundos. ¿Probabilidad de que tarde entre {x1} y {x2} segundos?",b:90},
+  {txt:"Un tren llega entre 0 y {b} minutos. ¿Probabilidad de que llegue entre {x1} y {x2} minutos?",b:40},
+  {txt:"Una descarga tarda entre 0 y {b} segundos. ¿Probabilidad de que tarde entre {x1} y {x2} segundos?",b:50}
+];
+// Nivel 2.5: 10 por distribución = 40 + 10 pmf = 50+
+var recPoisson=[
+  "En promedio llegan 4 clientes por hora. ¿Qué distribución usas?",
+  "En promedio hay 3 accidentes por semana. ¿Qué distribución usas?",
+  "En promedio recibes 5 spam por hora. ¿Qué distribución usas?",
+  "En promedio llegan 2 quejas por día. ¿Qué distribución usas?",
+  "En promedio hay 6 llamadas por minuto. ¿Qué distribución usas?",
+  "En promedio hay 2 errores por página. ¿Qué distribución usas?",
+  "En promedio llegan 8 pacientes por turno. ¿Qué distribución usas?",
+  "En promedio hay 1 sismo por año. ¿Qué distribución usas?",
+  "En promedio salen 4 piezas defectuosas por hora. ¿Qué distribución usas?",
+  "En promedio hay 3 bacterias por ml. ¿Qué distribución usas?"
+];
+var recBinom=[
+  "Lanzas una moneda 10 veces. ¿Qué distribución es?",
+  "Lanzas 8 dados. ¿Qué distribución es para contar seises?",
+  "Revisas 5 focos, 10% defectuosos. ¿Qué distribución es?",
+  "Examen de 12 preguntas, adivinas. ¿Qué distribución es?",
+  "Eliges 7 personas, 60% prefiere en línea. ¿Qué distribución es?",
+  "Vacuna 90% efectiva en 9 personas. ¿Qué distribución es?",
+  "Vendedor 30% cierra, visita 10 clientes. ¿Qué distribución es?",
+  "Revisas 6 piezas, 20% defectuosas. ¿Qué distribución es?",
+  "Probabilidad de lluvia 0.4 en 5 días. ¿Qué distribución es?",
+  "Revisas 4 baterías, 80% duran más de un año. ¿Qué distribución es?"
+];
+var recGeom=[
+  "Lanzas un dado hasta que salga 6 por primera vez. ¿Qué distribución es?",
+  "Lanzas una moneda hasta que salga águila por primera vez. ¿Qué distribución es?",
+  "Disparas hasta dar en el blanco por primera vez. ¿Qué distribución es?",
+  "Juegas hasta ganar por primera vez. ¿Qué distribución es?",
+  "Buscas un libro hasta encontrarlo por primera vez. ¿Qué distribución es?",
+  "Llamas hasta que te contesten por primera vez. ¿Qué distribución es?",
+  "Compras boletos hasta ganar por primera vez. ¿Qué distribución es?",
+  "Lanzas un dado hasta que salga 1 por primera vez. ¿Qué distribución es?",
+  "Revisas piezas hasta encontrar una defectuosa por primera vez. ¿Qué distribución es?",
+  "Intentas encender hasta que prenda por primera vez. ¿Qué distribución es?"
+];
+var recHiper=[
+  "De 10 focos, 3 defectuosos, sacas 4 SIN reemplazo. ¿Qué distribución es?",
+  "De 20 cartas, 5 ases, sacas 3 SIN reemplazo. ¿Qué distribución es?",
+  "De 15 alumnos, 6 mujeres, eliges 4 SIN reemplazo. ¿Qué distribución es?",
+  "De 12 bolas, 4 rojas, sacas 3 SIN reemplazo. ¿Qué distribución es?",
+  "De 30 piezas, 5 defectuosas, sacas 6 SIN reemplazo. ¿Qué distribución es?",
+  "De 50 productos, 10 dañados, sacas 5 SIN reemplazo. ¿Qué distribución es?",
+  "De 8 galletas, 2 con chispas, tomas 3 SIN reemplazo. ¿Qué distribución es?",
+  "De 40 personas, 10 fuman, eliges 8 SIN reemplazo. ¿Qué distribución es?",
+  "De 25 libros, 7 nuevos, tomas 4 SIN reemplazo. ¿Qué distribución es?",
+  "De 18 tornillos, 3 oxidados, tomas 5 SIN reemplazo. ¿Qué distribución es?"
+];
+// Nivel 3.5: 10 funciones x 5 preguntas = 50+
+var funcs35=[
+  {f:"2x",a:0,b:1,ok:true},{f:"x",a:0,b:1,ok:false},{f:"-2x + 2",a:0,b:1,ok:true},{f:"-x",a:0,b:1,ok:false},
+  {f:"3x²",a:0,b:1,ok:true},{f:"1",a:0,b:1,ok:true},{f:"2",a:0,b:1,ok:false},{f:"x + 1",a:0,b:1,ok:false},
+  {f:"4x³",a:0,b:1,ok:true},{f:"-x + 1",a:0,b:1,ok:false}
+];
+
 function siguiente(){
   document.getElementById('msg').textContent='';
   document.getElementById('ayudaBox').style.display='none';
@@ -114,89 +200,42 @@ function siguiente(){
   var nivelEfectivo=nivelActual;
   if(esMaestro){ var pool=['conjuntos','discreta','continua','nivel25','literales','nivel35','reales_discretos','reales_continuos']; nivelEfectivo=pool[Math.floor(Math.random()*pool.length)]; }
   var esExamen=(nivelEfectivo==='nivel25'||nivelEfectivo==='nivel35');
-  // FIX v13: TODOS los temas son genéricos, ya no dicen Binomial, Poisson, Unión, etc.
   if(nivelEfectivo==='conjuntos'){
-    var U=[1,2,3,4,5,6,7,8], A=generarConjuntoArr(), B=generarConjuntoArr(), tipo=Math.floor(Math.random()*5);
-    tema='NIVEL 0 - CONJUNTOS';
+    tema='NIVEL 0 - CONJUNTOS'; document.getElementById('banco').textContent='Banco: 50+ ejercicios - 5 operaciones × 10 conjuntos';
+    var U=[1,2,3,4,5,6,7,8,9,10,11,12], A=generarConjuntoArr(), B=generarConjuntoArr(), tipo=Math.floor(Math.random()*5);
     if(tipo===0){ var un=unionArr(A,B); pregunta='Si A = '+arrToStr(A)+' y B = '+arrToStr(B)+'. ¿Cuántos elementos tiene A ∪ B?'; ayuda='Pista: Piensa cómo se juntan dos conjuntos sin repetir.'; correcta=un.length;
     }else if(tipo===1){ var inter=intersect(A,B); pregunta='Si A = '+arrToStr(A)+' y B = '+arrToStr(B)+'. ¿Cuántos elementos tiene A ∩ B?'; ayuda='Pista: Piensa qué elementos están en AMBOS.'; correcta=inter.length;
     }else if(tipo===2){ var dif=diffArr(A,B); pregunta='Si A = '+arrToStr(A)+' y B = '+arrToStr(B)+'. ¿Cuántos elementos tiene A - B?'; ayuda='Pista: Piensa qué está en A pero NO en B.'; correcta=dif.length;
-    }else if(tipo===3){ var comp=diffArr(U,A); pregunta='Universo U = {1,2,3,4,5,6,7,8} y A = '+arrToStr(A)+'. ¿Cuántos elementos tiene el complemento Aᶜ?'; ayuda='Pista: Piensa qué hay en U que NO está en A.'; correcta=comp.length;
-    }else{ var inter2=intersect(A,B); var us=A.length+B.length-inter2.length; pregunta='Si |A| = '+A.length+', |B| = '+B.length+' y |A ∩ B| = '+inter2.length+'. ¿Cuánto es |A ∪ B|?'; ayuda='Pista: Fórmula: |A ∪ B| = |A| + |B| - |A ∩ B|'; correcta=us; }
+    }else if(tipo===3){ var comp=diffArr(U,A); pregunta='Universo U = {1,...,12} y A = '+arrToStr(A)+'. ¿Cuántos elementos tiene el complemento Aᶜ?'; ayuda='Pista: Piensa qué hay en U que NO está en A.'; correcta=comp.length;
+    }else{ var inter2=intersect(A,B); var us=A.length+B.length-inter2.length; pregunta='Si |A| = '+A.length+', |B| = '+B.length+' y |A ∩ B| = '+inter2.length+'. ¿Cuánto es |A ∪ B|?'; ayuda='Pista: |A ∪ B| = |A| + |B| - |A ∩ B|'; correcta=us; }
     var seen2={}; seen2[correcta]=true; var arrOps=[correcta]; while(arrOps.length<4){ var f2=correcta+Math.floor(Math.random()*5)-2; if(f2<0) f2=correcta+1; if(f2>=0&&!seen2[f2]){ seen2[f2]=true; arrOps.push(f2); } } ops=arrOps;
   }else if(nivelEfectivo==='discreta'){
-    tema='NIVEL 1 - VARIABLES DISCRETAS';
-    if(Math.random()<0.5){ var n=5+Math.floor(Math.random()*5), k=1+Math.floor(Math.random()*3); correcta=Math.round(binom(n,k,0.5)*1000)/1000; pregunta='Tiras una moneda justa '+n+' veces. ¿Probabilidad de que salga exactamente '+k+' veces águila?'; ayuda='Pista: Fórmulas discretas\nP = C(n,k) * p^k * (1-p)^(n-k)\nP = e^-λ * λ^k / k!\n¿Cuál va aquí?';
-    }else{ var lam=2+Math.floor(Math.random()*3), k2=Math.floor(Math.random()*4); correcta=Math.round(poisson(lam,k2)*1000)/1000; pregunta='En una tienda llegan en promedio '+lam+' clientes por hora. ¿Probabilidad de que lleguen exactamente '+k2+' en una hora?'; ayuda='Pista: Fórmulas discretas\nP = C(n,k) * p^k * (1-p)^(n-k)\nP = e^-λ * λ^k / k!\n¿Cuál va aquí?'; } ops=opsNumericas(correcta);
+    tema='NIVEL 1 - VARIABLES DISCRETAS'; document.getElementById('banco').textContent='Banco: 50+ ejercicios - 10 contextos × 5 valores';
+    if(Math.random()<0.5){ var ctx=pick(ctxBinom); var n=4+Math.floor(Math.random()*6); var k=1+Math.floor(Math.random()*3); var p=ctx.p; correcta=Math.round(binom(n,k,p)*1000)/1000; pregunta=ctx.txt.replace("{n}",n).replace("{k}",k); ayuda='Pista: Fórmulas discretas\nP = C(n,k) * p^k * (1-p)^(n-k)\nP = e^-λ * λ^k / k!\n¿Cuál va aquí?';
+    }else{ var ctx2=pick(ctxPoisson); var lam=1+Math.floor(Math.random()*5); var k2=Math.floor(Math.random()*4); correcta=Math.round(poisson(lam,k2)*1000)/1000; pregunta=ctx2.txt.replace("{lam}",lam).replace("{k}",k2); ayuda='Pista: Fórmulas discretas\nP = C(n,k) * p^k * (1-p)^(n-k)\nP = e^-λ * λ^k / k!\n¿Cuál va aquí?'; } ops=opsNumericas(correcta);
   }else if(nivelEfectivo==='continua'){
-    tema='NIVEL 2 - VARIABLES CONTINUAS';
-    var a=0, b=10+Math.floor(Math.random()*10), x1=2+Math.floor(Math.random()*3), x2=x1+2+Math.floor(Math.random()*3);
-    correcta=Math.round(((x2-x1)/(b-a))*1000)/1000; pregunta='X ~ Uniforme('+a+', '+b+'). ¿Cuál es P('+x1+' < X < '+x2+')?'; ayuda='Pista: Continua\nP = (x2 - x1) / (b - a)'; ops=opsNumericas(correcta);
+    tema='NIVEL 2 - VARIABLES CONTINUAS'; document.getElementById('banco').textContent='Banco: 50+ ejercicios - 10 contextos × 5 rangos';
+    var ctxU=pick(ctxUniforme); var b=8+Math.floor(Math.random()*50); var x1=1+Math.floor(Math.random()*5); var x2=x1+2+Math.floor(Math.random()*5); if(x2>b) x2=b-1;
+    correcta=Math.round(((x2-x1)/b)*1000)/1000; pregunta=ctxU.txt.replace("{b}",b).replace("{x1}",x1).replace("{x2}",x2); ayuda='Pista: Continua\nP = (x2 - x1) / (b - a)'; ops=opsNumericas(correcta);
   }else if(nivelEfectivo==='nivel25'){
-    tema='NIVEL 2.5 - DISTRIBUCIONES DISCRETAS';
-    var t=Math.floor(Math.random()*7);
-    if(t===0){ pregunta='📝 En promedio llegan 4 clientes por hora a una tienda. ¿Qué distribución usas?'; ayuda='Pista: Fíjate en la frase clave.\n"En promedio ... por hora"'; correcta="Poisson"; ops=["Poisson","Binomial","Geométrica","Hipergeométrica"];
-    }else if(t===1){ pregunta='📝 Lanzas una moneda 10 veces. ¿Probabilidad de que salgan exactamente 3 águilas? ¿Qué distribución es?'; ayuda='Pista: Fíjate en la frase clave.\n"n veces, exactamente k éxitos"'; correcta="Binomial"; ops=["Binomial","Poisson","Geométrica","Uniforme"];
-    }else if(t===2){ pregunta='📝 Lanzas un dado hasta que salga un 6 por primera vez. ¿Qué distribución es?'; ayuda='Pista: Fíjate en la frase clave.\n"Hasta que salga por primera vez"'; correcta="Geométrica"; ops=["Geométrica","Binomial","Poisson","Normal"];
-    }else if(t===3){ pregunta='📝 De una caja con 10 focos, 3 defectuosos, sacas 4 SIN reemplazo. ¿Qué distribución es?'; ayuda='Pista: Fíjate en la frase clave.\n"Sin reemplazo / sin devolver"'; correcta="Hipergeométrica"; ops=["Hipergeométrica","Binomial","Poisson","Geométrica"];
-    }else if(t===4){ pregunta='📝 ¿Esta función es una pmf válida? p(0)=0.2, p(1)=0.3, p(2)=0.5.'; ayuda='Pista: 1) p(x) ≥ 0\n2) Σ p(x) = 1'; correcta="Sí, es válida"; ops=["Sí, es válida","No, suma ≠ 1","No, hay negativa","No, le falta un valor"];
-    }else if(t===5){ pregunta='📝 ¿Esta función es una pmf válida? p(0)=0.4, p(1)=0.4, p(2)=0.4.'; ayuda='Pista: 1) p(x) ≥ 0\n2) Σ p(x) = 1'; correcta="No, suma ≠ 1"; ops=["No, suma ≠ 1","Sí, es válida","No, hay negativa","Sí, porque son iguales"];
-    }else{ pregunta='📝 ¿Esta función es una pmf válida? p(0)=0.5, p(1)=0.6, p(2)=-0.1.'; ayuda='Pista: 1) p(x) ≥ 0\n2) Σ p(x) = 1'; correcta="No, hay negativa"; ops=["No, hay negativa","Sí, es válida","No, suma ≠ 1","Sí, si la suma es 1"]; }
+    tema='NIVEL 2.5 - DISTRIBUCIONES DISCRETAS'; document.getElementById('banco').textContent='Banco: 50+ ejercicios - 40 reconocer + 10 pmf';
+    var r=Math.random();
+    if(r<0.16){ pregunta='📝 '+pick(recPoisson); ayuda='Pista: Fíjate en la frase clave.'; correcta="Poisson"; ops=["Poisson","Binomial","Geométrica","Hipergeométrica"];
+    }else if(r<0.32){ pregunta='📝 '+pick(recBinom); ayuda='Pista: Fíjate en la frase clave.'; correcta="Binomial"; ops=["Binomial","Poisson","Geométrica","Uniforme"];
+    }else if(r<0.48){ pregunta='📝 '+pick(recGeom); ayuda='Pista: Fíjate en la frase clave.'; correcta="Geométrica"; ops=["Geométrica","Binomial","Poisson","Normal"];
+    }else if(r<0.64){ pregunta='📝 '+pick(recHiper); ayuda='Pista: Fíjate en la frase clave.'; correcta="Hipergeométrica"; ops=["Hipergeométrica","Binomial","Poisson","Geométrica"];
+    }else{ // 10 variantes de pmf
+      var variantes=[
+        {p:[0.2,0.3,0.5],ok:"Sí, es válida"},{p:[0.4,0.4,0.4],ok:"No, suma ≠ 1"},{p:[0.5,0.6,-0.1],ok:"No, hay negativa"},
+        {p:[0.1,0.2,0.7],ok:"Sí, es válida"},{p:[0.3,0.3,0.3],ok:"No, suma ≠ 1"},{p:[0.6,0.5,-0.2],ok:"No, hay negativa"},
+        {p:[0.25,0.25,0.5],ok:"Sí, es válida"},{p:[0.8,0.1,0.1],ok:"Sí, es válida"},{p:[0.5,0.5,0.5],ok:"No, suma ≠ 1"},
+        {p:[0.9,0.2,-0.1],ok:"No, hay negativa"}
+      ]; var v=pick(variantes); pregunta='📝 ¿Esta función es una pmf válida? p(0)='+v.p[0]+', p(1)='+v.p[1]+', p(2)='+v.p[2]+'.'; ayuda='Pista: 1) p(x) ≥ 0\n2) Σ p(x) = 1'; correcta=v.ok; ops=["Sí, es válida","No, suma ≠ 1","No, hay negativa","No, le falta un valor"]; }
   }else if(nivelEfectivo==='literales'){
-    tema='NIVEL 3 - CON LITERALES';
+    tema='NIVEL 3 - CON LITERALES'; document.getElementById('banco').textContent='Banco: 50+ ejercicios - 5 fórmulas × 10 letras';
+    var letras=[["a","b","c"],["p","q","r"],["x","y","z"],["m","n","k"],["a","c","d"],["b","c","e"],["p","r","s"],["n","m","p"],["a","b","d"],["x","y","w"]]; var L=pick(letras);
     var tl=Math.floor(Math.random()*5);
-    if(tl===0){ pregunta='Si P(A) = a, P(B) = b y P(A ∩ B) = c. ¿Cuánto es P(A ∪ B)?'; ayuda='Pista: Fórmulas con literales\nP(A ∪ B) = P(A) + P(B) - P(A ∩ B)\nP(Aᶜ) = 1 - P(A)\nP(A - B) = P(A) - P(A ∩ B)\nP(A | B) = P(A ∩ B) / P(B)'; correcta="a + b - c"; ops=["a + b - c","a + b + c","a - b + c","a * b"];
-    }else if(tl===1){ pregunta='Si P(A) = p. ¿Cuánto es P(Aᶜ)?'; ayuda='Pista: Fórmulas con literales\nP(A ∪ B) = P(A) + P(B) - P(A ∩ B)\nP(Aᶜ) = 1 - P(A)\nP(A - B) = P(A) - P(A ∩ B)\nP(A | B) = P(A ∩ B) / P(B)'; correcta="1 - p"; ops=["1 - p","1 + p","p - 1","p"];
-    }else if(tl===2){ pregunta='Si |A| = n, |B| = m y |A ∩ B| = k. ¿Cuánto es |A ∪ B|?'; ayuda='Pista: Fórmulas con literales\n|A ∪ B| = |A| + |B| - |A ∩ B|'; correcta="n + m - k"; ops=["n + m - k","n + m + k","n - m + k","n * m"];
-    }else if(tl===3){ pregunta='Si P(A) = a y P(A ∩ B) = c. ¿Cuánto es P(A - B)?'; ayuda='Pista: Fórmulas con literales\nP(A ∪ B) = P(A) + P(B) - P(A ∩ B)\nP(Aᶜ) = 1 - P(A)\nP(A - B) = P(A) - P(A ∩ B)\nP(A | B) = P(A ∩ B) / P(B)'; correcta="a - c"; ops=["a - c","a + c","c - a","a * c"];
-    }else{ pregunta='Si P(A ∩ B) = c y P(B) = b. ¿Cuánto es P(A | B)?'; ayuda='Pista: Fórmulas con literales\nP(A ∪ B) = P(A) + P(B) - P(A ∩ B)\nP(Aᶜ) = 1 - P(A)\nP(A - B) = P(A) - P(A ∩ B)\nP(A | B) = P(A ∩ B) / P(B)'; correcta="c / b"; ops=["c / b","b / c","b - c","b + c"]; }
-  }else if(nivelEfectivo==='nivel35'){
-    tema='NIVEL 3.5 - CONDICIONES CONTINUAS';
-    var t35=Math.floor(Math.random()*6);
-    if(t35===0){ pregunta='📝 ¿f(x) = 2x para 0 ≤ x ≤ 1 es una densidad válida?'; ayuda='Pista: 1) f(x) ≥ 0\n2) ∫ f(x) dx = 1'; correcta="Sí, es válida"; ops=["Sí, es válida","No, falla no negatividad","No, integra ≠ 1","No, le falta el 0"];
-    }else if(t35===1){ pregunta='📝 ¿f(x) = x para 0 ≤ x ≤ 1 es una densidad válida?'; ayuda='Pista: 1) f(x) ≥ 0\n2) ∫ f(x) dx = 1'; correcta="No, integra ≠ 1"; ops=["No, integra ≠ 1","Sí, es válida","No, falla no negatividad","Sí, porque es positiva"];
-    }else if(t35===2){ pregunta='📝 ¿f(x) = -2x + 2 para 0 ≤ x ≤ 1 es una densidad válida?'; ayuda='Pista: 1) f(x) ≥ 0\n2) ∫ f(x) dx = 1'; correcta="Sí, es válida"; ops=["Sí, es válida","No, integra ≠ 1","No, falla no negatividad","No, porque tiene -"];
-    }else if(t35===3){ pregunta='📝 ¿f(x) = -x para 0 ≤ x ≤ 1 puede ser una densidad?'; ayuda='Pista: 1) f(x) ≥ 0\n2) ∫ f(x) dx = 1'; correcta="No, falla no negatividad"; ops=["No, falla no negatividad","Sí, es válida","No, integra ≠ 1","Sí, si la haces positiva"];
-    }else if(t35===4){ pregunta='📝 ¿Cuáles son las 2 condiciones para que f(x) sea densidad válida?'; ayuda='Pista: Piensa en no negatividad y área total.'; correcta="f(x) ≥ 0 y ∫ f(x) = 1"; ops=["f(x) ≥ 0 y ∫ f(x) = 1","f(x) ≤ 0 y ∫ f(x) = 0","f(x) ≥ 1 y ∫ f(x) = 0","f(x) = 0 y ∫ f(x) = 1"];
-    }else{ pregunta='📝 Si f(x) = k*x para 0 ≤ x ≤ 1 y debe ser densidad válida, ¿cuánto vale k?'; ayuda='Pista: Usa ∫ f(x) dx = 1'; correcta="k = 2"; ops=["k = 2","k = 1","k = 0.5","k = 4"]; }
-  }else if(nivelEfectivo==='reales_discretos'){
-    tema='NIVEL 4 - CASOS REALES DISCRETOS';
-    var trd=Math.floor(Math.random()*6);
-    var ayudaGen='Pista: Fórmulas discretas\nP = C(n,k) * p^k * (1-p)^(n-k)\nP = e^-λ * λ^k / k!\nP = favorables / totales\n¿Cuál va aquí?';
-    if(trd===0){ correcta=Math.round(binom(5,2,0.1)*1000)/1000; pregunta='🏭 En una fábrica el 10% de los focos sale defectuoso. Si revisas 5 focos, ¿probabilidad de que exactamente 2 salgan defectuosos?'; ayuda=ayudaGen;
-    }else if(trd===1){ correcta=Math.round(poisson(3,2)*1000)/1000; pregunta='🏥 En urgencias llegan en promedio 3 pacientes por hora. ¿Probabilidad de que en la próxima hora lleguen exactamente 2?'; ayuda=ayudaGen;
-    }else if(trd===2){ correcta=Math.round(binom(3,2,0.6)*1000)/1000; pregunta='📊 El 60% prefiere clases en línea. Si eliges 3 al azar, ¿probabilidad de que exactamente 2 la prefieran?'; ayuda=ayudaGen;
-    }else if(trd===3){ correcta=Math.round((2/6)*1000)/1000; pregunta='🎲 Lanzas un dado normal. ¿Probabilidad de que salga mayor que 4?'; ayuda=ayudaGen;
-    }else if(trd===4){ correcta=Math.round(binom(4,1,0.5)*1000)/1000; pregunta='🪙 Lanzas 4 monedas. ¿Probabilidad de que salga exactamente 1 águila?'; ayuda=ayudaGen;
-    }else{ correcta=Math.round(poisson(2,0)*1000)/1000; pregunta='📦 En una tienda llegan en promedio 2 quejas por día. ¿Probabilidad de que hoy no llegue ninguna?'; ayuda=ayudaGen; } ops=opsNumericas(correcta);
-  }else if(nivelEfectivo==='reales_continuos'){
-    tema='NIVEL 5 - CASOS REALES CONTINUOS';
-    var trc=Math.floor(Math.random()*6);
-    var ayudaCont='Pista: Continuas\nP = (x2 - x1) / (b - a)\nRegla 68-95-99, z = (x - μ) / σ\n¿Cuál va aquí?';
-    if(trc===0){ correcta=Math.round((5/15)*1000)/1000; pregunta='🚌 El camión pasa cada 15 minutos. ¿Probabilidad de que esperes entre 5 y 10 minutos?'; ayuda=ayudaCont;
-    }else if(trc===1){ correcta=Math.round((4/10)*1000)/1000; pregunta='📞 Una llamada dura entre 0 y 10 minutos. ¿Probabilidad de que dure entre 3 y 7 minutos?'; ayuda=ayudaCont;
-    }else if(trc===2){ correcta=Math.round((30/60)*1000)/1000; pregunta='🚦 Semáforo en verde entre 0 y 60 segundos. ¿Probabilidad de que te toque entre 10 y 40?'; ayuda=ayudaCont;
-    }else if(trc===3){ correcta=0.68; pregunta='📏 Estatura Normal media 170, desviación 10. ¿Probabilidad de medir entre 160 y 180?'; ayuda=ayudaCont;
-    }else if(trc===4){ correcta=Math.round((5/20)*1000)/1000; pregunta='🚕 El taxi tarda entre 0 y 20 minutos. ¿Probabilidad de que tarde entre 5 y 10?'; ayuda=ayudaCont;
-    }else{ correcta=0.95; pregunta='🧪 Proceso Normal media 100, desviación 5. ¿Probabilidad de caer entre 90 y 110?'; ayuda=ayudaCont; } ops=opsNumericas(correcta);
-  }
-  if(esMaestro){ tema='👑 MAESTRO - '+tema; document.getElementById('tema').className='tag maestro';
-  }else if(esExamen){ document.getElementById('tema').className='tag examen';
-  }else{ document.getElementById('tema').className='tag'; }
-  respuestaCorrecta=correcta; opcionesActual=mezclar(ops);
-  document.getElementById('pregunta').textContent=pregunta;
-  document.getElementById('ayuda').textContent=ayuda;
-  document.getElementById('tema').textContent=tema;
-  var html=''; for(var i=0;i<opcionesActual.length;i++){ html+='<button class="opt" onclick="responderIdx('+i+', this)">'+opcionesActual[i]+'</button>'; }
-  document.getElementById('opciones').innerHTML=html;
-}
-function responderIdx(i, btn){
-  var valor=opcionesActual[i];
-  if(valor===respuestaCorrecta){ var puntos=esMaestro?20:10; document.getElementById('msg').innerHTML='<span class="good">¡Correcto! +'+puntos+' XP 🎉</span>'; xp+=puntos; racha++; btn.style.background='#d7ffb8'; btn.style.borderColor='#58cc02';
-  }else{ document.getElementById('msg').innerHTML='<span class="bad">Mal 😢 Era '+respuestaCorrecta+'. Sin penalización, sigue intentando.</span>'; racha=0; btn.style.background='#ffdfe0'; btn.style.borderColor='#ff4b4b'; }
-  guardar();
-}
-guardar(); siguienteSeguro();
-</script>
-</body>
-</html>
+    var ayudaLit='Pista: Fórmulas\nP(A ∪ B) = P(A) + P(B) - P(A ∩ B)\nP(Aᶜ) = 1 - P(A)\nP(A - B) = P(A) - P(A ∩ B)\nP(A | B) = P(A ∩ B) / P(B)';
+    if(tl===0){ pregunta='Si P(A) = '+L[0]+', P(B) = '+L[1]+' y P(A ∩ B) = '+L[2]+'. ¿Cuánto es P(A ∪ B)?'; ayuda=ayudaLit; correcta=L[0]+" + "+L[1]+" - "+L[2]; ops=[correcta, L[0]+" + "+L[1]+" + "+L[2], L[0]+" - "+L[1]+" + "+L[2], L[0]+" * "+L[1]];
+    }else if(tl===1){ pregunta='Si P(A) = '+L[0]+'. ¿Cuánto es P(Aᶜ)?'; ayuda=ayudaLit; correcta="1 - "+L[0]; ops=[correcta, "1 + "+L[0], L[0]+" - 1", L[0]];
+    }else if(tl===2){ pregunta='Si
