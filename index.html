@@ -10,11 +10,10 @@
   .top{display:flex;justify-content:space-between;align-items:center;background:white;padding:12px 16px;border-radius:16px;box-shadow:0 2px 10px #0001}
   .hearts{color:#ff4b4b;font-weight:900;font-size:18px}
   .xp{color:#58cc02;font-weight:900}
-  .timer{font-size:12px;color:#888;text-align:center;margin-top:6px}
   .card{background:white;margin-top:16px;padding:20px;border-radius:20px;box-shadow:0 4px 16px #0001}
   .tag{background:#ddf4ff;color:#1cb0f6;font-weight:800;padding:4px 10px;border-radius:99px;font-size:12px;display:inline-block}
   h2{font-size:19px;line-height:1.4}
-  .formula{background:#f7f7f7;padding:10px;border-radius:12px;font-size:13px;color:#555;margin:10px 0}
+  .formula{background:#f7f7f7;padding:10px;border-radius:12px;font-size:13px;color:#555;margin:10px 0;white-space:pre-wrap}
   .opt{width:100%;padding:14px;margin:8px 0;border:2px solid #e5e5e5;border-radius:14px;background:white;font-size:16px;font-weight:700;cursor:pointer;text-align:left}
   .opt:hover{border-color:#1cb0f6;background:#ddf4ff}
   .btn{width:100%;padding:16px;background:#58cc02;color:white;border:none;border-radius:14px;font-size:17px;font-weight:900;cursor:pointer;margin-top:10px;box-shadow:0 4px 0 #46a302}
@@ -27,14 +26,13 @@
 <body>
 
 <div class="top">
-  <div class="hearts">❤️ <span id="lives">5</span>/5</div>
+  <div class="hearts">❤️ ∞ ILIMITADO</div>
   <div>🔥 <span id="streak">0</span></div>
   <div class="xp">⭐ <span id="xp">0</span> XP</div>
 </div>
-<div class="timer" id="timer"></div>
 
 <div class="card">
-  <span class="tag" id="tema">NIVEL 1 - DISCRETAS</span>
+  <span class="tag" id="tema">NIVEL 0 - CONJUNTOS</span>
   <h2 id="pregunta">Cargando...</h2>
   <div class="formula" id="ayuda"></div>
   <div id="opciones"></div>
@@ -43,128 +41,138 @@
 </div>
 
 <select id="nivel" onchange="cambiarNivel()">
+  <option value="conjuntos">Nivel 0: Teoría de Conjuntos</option>
   <option value="discreta">Nivel 1: Variables Discretas (Binomial / Poisson)</option>
   <option value="continua">Nivel 2: Variables Continuas (Uniforme)</option>
 </select>
-<p style="text-align:center;color:#999;font-size:12px">ProbaLingo • 5 vidas • Se recargan 24h después de quedarte en 0</p>
+<p style="text-align:center;color:#999;font-size:12px">ProbaLingo • Modo práctica ilimitada • Sin vidas</p>
 
 <script>
-// ===== VIDAS CADA 24H =====
-let vidas = parseInt(localStorage.getItem('vidas'));
-if(isNaN(vidas)) vidas = 5;
 let xp = parseInt(localStorage.getItem('xp')) || 0;
 let racha = parseInt(localStorage.getItem('racha')) || 0;
-let zeroTime = parseInt(localStorage.getItem('zeroTime')) || 0;
 
 function guardar(){
-  localStorage.setItem('vidas', vidas);
   localStorage.setItem('xp', xp);
   localStorage.setItem('racha', racha);
-  localStorage.setItem('zeroTime', zeroTime);
-}
-
-function revisarVidas(){
-  const ahora = Date.now();
-  const UN_DIA = 24*60*60*1000;
-  if(vidas <= 0 && zeroTime > 0){
-    if(ahora - zeroTime >= UN_DIA){
-      vidas = 5; zeroTime = 0; guardar();
-    } else {
-      const falta = UN_DIA - (ahora - zeroTime);
-      const h = Math.floor(falta/3600000);
-      const m = Math.floor((falta%3600000)/60000);
-      document.getElementById('timer').textContent = `Sin vidas 😢 Vuelven en ${h}h ${m}m`;
-    }
-  }
-  document.getElementById('lives').textContent = vidas;
   document.getElementById('xp').textContent = xp;
   document.getElementById('streak').textContent = racha;
-  if(vidas>0) document.getElementById('timer').textContent = '';
 }
 
-function perderVida(){
-  vidas--;
-  if(vidas<=0){ vidas=0; zeroTime = Date.now(); }
-  racha = 0; guardar(); revisarVidas();
-}
-
-// ===== MATES =====
 function fact(n){ return n<=1?1:n*fact(n-1); }
 function comb(n,k){ return fact(n)/(fact(k)*fact(n-k)); }
 function binom(n,k,p){ return comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); }
 function poisson(lam,k){ return Math.exp(-lam)*Math.pow(lam,k)/fact(k); }
 function mezclar(a){ return a.sort(()=>Math.random()-0.5); }
 
-// ===== GENERADOR DE EJERCICIOS =====
 let respuestaCorrecta = 0;
-let nivelActual = 'discreta';
-
+let nivelActual = 'conjuntos';
 function cambiarNivel(){ nivelActual = document.getElementById('nivel').value; siguiente(); }
 
+function generarConjunto(){
+  // Genera un conjunto de 3-4 números del 1 al 8 sin repetir
+  let nums = [1,2,3,4,5,6,7,8].sort(()=>Math.random()-0.5).slice(0, 3+Math.floor(Math.random()*2));
+  return new Set(nums.sort((a,b)=>a-b));
+}
+function setToStr(s){ return "{" + [...s].join(", ") + "}"; }
+
 function siguiente(){
-  revisarVidas();
-  if(vidas<=0){ document.getElementById('msg').innerHTML='<span class="bad">Sin vidas. Vuelve en 24h o practica teoría.</span>'; return; }
   document.getElementById('msg').textContent='';
   let pregunta, ayuda, correcta, tema;
+  let esTexto = false;
 
-  if(nivelActual==='discreta'){
+  if(nivelActual==='conjuntos'){
+    let U = new Set([1,2,3,4,5,6,7,8]);
+    let A = generarConjunto();
+    let B = generarConjunto();
+    let tipo = Math.floor(Math.random()*5); // 0 unión, 1 intersección, 2 diferencia, 3 complemento, 4 cardinalidad
+
+    if(tipo===0){
+      let union = new Set([...A, ...B]);
+      pregunta = `Si A = ${setToStr(A)} y B = ${setToStr(B)}. ¿Cuántos elementos tiene A ∪ B?`;
+      ayuda = `Unión = juntar todo sin repetir.\nA ∪ B = ${setToStr(union)}\n|A ∪ B| = ${union.size}`;
+      correcta = union.size; tema = 'NIVEL 0 - UNIÓN';
+    } else if(tipo===1){
+      let inter = new Set([...A].filter(x=>B.has(x)));
+      pregunta = `Si A = ${setToStr(A)} y B = ${setToStr(B)}. ¿Cuántos elementos tiene A ∩ B?`;
+      ayuda = `Intersección = solo lo que está en AMBOS.\nA ∩ B = ${setToStr(inter)}\n|A ∩ B| = ${inter.size}`;
+      correcta = inter.size; tema = 'NIVEL 0 - INTERSECCIÓN';
+    } else if(tipo===2){
+      let dif = new Set([...A].filter(x=>!B.has(x)));
+      pregunta = `Si A = ${setToStr(A)} y B = ${setToStr(B)}. ¿Cuántos elementos tiene A - B?`;
+      ayuda = `Diferencia A - B = lo que está en A pero NO en B.\nA - B = ${setToStr(dif)}\n|A - B| = ${dif.size}`;
+      correcta = dif.size; tema = 'NIVEL 0 - DIFERENCIA';
+    } else if(tipo===3){
+      let comp = new Set([...U].filter(x=>!A.has(x)));
+      pregunta = `Universo U = {1,2,3,4,5,6,7,8} y A = ${setToStr(A)}. ¿Cuántos elementos tiene el complemento Aᶜ?`;
+      ayuda = `Complemento = todo lo de U que NO está en A.\nAᶜ = ${setToStr(comp)}\n|Aᶜ| = ${comp.size}`;
+      correcta = comp.size; tema = 'NIVEL 0 - COMPLEMENTO';
+    } else {
+      // Fórmula |A ∪ B| = |A| + |B| - |A∩B|
+      let inter = new Set([...A].filter(x=>B.has(x)));
+      let unionSize = A.size + B.size - inter.size;
+      pregunta = `Si |A| = ${A.size}, |B| = ${B.size} y |A ∩ B| = ${inter.size}. ¿Cuánto es |A ∪ B|?`;
+      ayuda = `Fórmula clave: |A ∪ B| = |A| + |B| - |A ∩ B|\n= ${A.size} + ${B.size} - ${inter.size} = ${unionSize}`;
+      correcta = unionSize; tema = 'NIVEL 0 - FÓRMULA DE UNIÓN';
+    }
+  } else if(nivelActual==='discreta'){
     if(Math.random()<0.5){
-      // BINOMIAL
-      const n = 5 + Math.floor(Math.random()*5); // 5-9
-      const k = 1 + Math.floor(Math.random()*3); // 1-3
-      const p = 0.5;
-      correcta = binom(n,k,p);
-      pregunta = `Tiras una moneda justa ${n} veces. ¿Cuál es la probabilidad de que salga exactamente ${k} veces águila?`;
+      const n = 5 + Math.floor(Math.random()*5);
+      const k = 1 + Math.floor(Math.random()*3);
+      correcta = Math.round(binom(n,k,0.5)*1000)/1000;
+      pregunta = `Tiras una moneda justa ${n} veces. ¿Probabilidad de que salga exactamente ${k} veces águila?`;
       ayuda = `Binomial: P(X=${k}) = C(${n},${k}) * 0.5^${k} * 0.5^${n-k}`;
       tema = 'NIVEL 1 - BINOMIAL';
     } else {
-      // POISSON
-      const lam = 2 + Math.floor(Math.random()*3); // 2-4
-      const k = Math.floor(Math.random()*4); // 0-3
-      correcta = poisson(lam,k);
+      const lam = 2 + Math.floor(Math.random()*3);
+      const k = Math.floor(Math.random()*4);
+      correcta = Math.round(poisson(lam,k)*1000)/1000;
       pregunta = `En una tienda llegan en promedio ${lam} clientes por hora. ¿Probabilidad de que lleguen exactamente ${k} en una hora?`;
       ayuda = `Poisson: P(X=${k}) = e^-${lam} * ${lam}^${k} / ${k}!`;
       tema = 'NIVEL 1 - POISSON';
     }
   } else {
-    // UNIFORME CONTINUA
     const a = 0, b = 10 + Math.floor(Math.random()*10);
     const x1 = 2 + Math.floor(Math.random()*3);
     const x2 = x1 + 2 + Math.floor(Math.random()*3);
-    correcta = (x2-x1)/(b-a);
+    correcta = Math.round(((x2-x1)/(b-a))*1000)/1000;
     pregunta = `X ~ Uniforme(${a}, ${b}). ¿Cuál es P(${x1} < X < ${x2})?`;
-    ayuda = `Uniforme: P = (largo del intervalo que quieres) / (largo total) = (${x2}-${x1})/(${b}-${a})`;
+    ayuda = `Uniforme: P = (${x2}-${x1})/(${b}-${a})`;
     tema = 'NIVEL 2 - UNIFORME CONTINUA';
   }
 
-  respuestaCorrecta = Math.round(correcta*1000)/1000;
+  respuestaCorrecta = correcta;
   document.getElementById('pregunta').textContent = pregunta;
   document.getElementById('ayuda').textContent = ayuda;
   document.getElementById('tema').textContent = tema;
 
-  // Generar distractores
+  // Opciones
   let ops = new Set([respuestaCorrecta]);
   while(ops.size < 4){
-    let falso = Math.round((respuestaCorrecta + (Math.random()-0.5)*0.3)*1000)/1000;
-    if(falso>=0 && falso<=1 && falso!==respuestaCorrecta) ops.add(falso);
+    let falso;
+    if(nivelActual==='conjuntos'){
+      falso = respuestaCorrecta + Math.floor(Math.random()*5)-2;
+      if(falso<0) falso = respuestaCorrecta + 1;
+    } else {
+      falso = Math.round((respuestaCorrecta + (Math.random()-0.5)*0.3)*1000)/1000;
+    }
+    if(falso>=0 && falso!==respuestaCorrecta) ops.add(falso);
   }
   let arr = mezclar([...ops]);
   document.getElementById('opciones').innerHTML = arr.map(v=>`<button class="opt" onclick="responder(${v}, this)">${v}</button>`).join('');
 }
 
 function responder(valor, btn){
-  if(vidas<=0) return;
   if(valor === respuestaCorrecta){
     document.getElementById('msg').innerHTML = '<span class="good">¡Correcto! +10 XP 🎉</span>';
     xp += 10; racha++; btn.style.background='#d7ffb8'; btn.style.borderColor='#58cc02';
   } else {
-    document.getElementById('msg').innerHTML = `<span class="bad">Mal 😢 Era ${respuestaCorrecta}. Pierdes 1 vida.</span>`;
-    perderVida(); btn.style.background='#ffdfe0'; btn.style.borderColor='#ff4b4b';
+    document.getElementById('msg').innerHTML = `<span class="bad">Mal 😢 Era ${respuestaCorrecta}. Sin penalización, sigue intentando.</span>`;
+    racha = 0; btn.style.background='#ffdfe0'; btn.style.borderColor='#ff4b4b';
   }
-  guardar(); revisarVidas();
+  guardar();
 }
 
-revisarVidas(); siguiente();
+guardar(); siguiente();
 </script>
 </body>
 </html>
