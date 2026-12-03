@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AzarLab - Aprende Probabilidad Jugando | Simulador Montecarlo, Binomial, Poisson</title>
-<meta name="description" content="AzarLab: practica probabilidad jugando con 600 ejercicios sin repetir. Binomial, Poisson, Geométrica, Hipergeométrica, Binomial Negativa, Variables Aleatorias, Marginales y Acumuladas. Simulador Montecarlo.">
-<meta name="keywords" content="probabilidad, binomial, poisson, geometrica, hipergeometrica, binomial negativa, variables aleatorias, marginales, acumuladas, simulador montecarlo, ejercicios probabilidad">
-<meta property="og:title" content="AzarLab - Aprende Probabilidad Jugando"><meta property="og:description" content="600 ejercicios de probabilidad sin repetir. Binomial, Poisson, Marginales, Acumuladas y Simulador Montecarlo. Gratis."><meta property="og:type" content="website">
+<meta name="description" content="AzarLab: practica probabilidad jugando con 600 ejercicios sin repetir. Binomial, Poisson, Geometrica, Hipergeometrica, Binomial Negativa, Variables Aleatorias, Marginales y Acumuladas.">
+<meta property="og:title" content="AzarLab - Aprende Probabilidad Jugando"><meta property="og:description" content="600 ejercicios de probabilidad sin repetir. Binomial, Poisson, Marginales, Acumuladas. Gratis."><meta property="og:type" content="website">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#f0f4ff;padding:16px;max-width:480px;margin:auto}
 .logo{text-align:center;font-size:28px;font-weight:900}.logo span{color:#1cb0f6}.slogan{text-align:center;color:#888;font-size:12px;font-weight:700}
 .top{display:flex;justify-content:space-between;background:#fff;padding:12px;border-radius:16px}.xp{color:#58cc02;font-weight:900}
 .card{background:#fff;margin-top:16px;padding:20px;border-radius:20px}.tag{background:#ddf4ff;color:#1cb0f6;font-weight:800;padding:4px 10px;border-radius:99px;font-size:12px}
-h2{font-size:19px}.formula{background:#fff8dc;padding:10px;border-radius:12px;font-size:13px;white-space:pre-wrap;border:1px dashed #e6c200}
+h2{font-size:19px;line-height:1.4}.formula{background:#fff8dc;padding:10px;border-radius:12px;font-size:14px;white-space:pre-wrap;border:1px dashed #e6c200;line-height:1.5}
 .btnPista{width:100%;padding:10px;background:#fff;color:#b8860b;border:2px dashed #ffcc00;border-radius:12px;font-weight:800}
 .opt{width:100%;padding:14px;margin:8px 0;border:2px solid #e5e5e5;border-radius:14px;background:#fff;font-size:16px;font-weight:700;text-align:left}
 .btn{width:100%;padding:16px;background:#58cc02;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:900;margin-top:10px}
@@ -18,6 +20,7 @@ select{width:100%;padding:12px;border-radius:12px;border:2px solid #e5e5e5;font-
 .footer{text-align:center;margin-top:20px}.banco{font-size:11px;color:#888;text-align:center;font-weight:700}
 .bar{height:8px;background:#e5e5e5;border-radius:99px;overflow:hidden;margin-top:8px}.bar div{height:100%;background:#58cc02;width:0%}
 .seo{background:#fff;margin-top:16px;padding:16px;border-radius:16px;font-size:13px;color:#555;line-height:1.5}
+.katex{font-size:1.1em}
 </style></head><body>
 <div class="logo">AZAR<span>LAB</span> 🎲</div><p class="slogan">APRENDE PROBABILIDAD JUGANDO</p>
 <div class="top"><div>❤️ ∞</div><div>🔥 <span id="streak">0</span></div><div class="xp">⭐ <span id="xp">0</span> XP</div></div>
@@ -36,8 +39,8 @@ select{width:100%;padding:12px;border-radius:12px;border:2px solid #e5e5e5;font-
 <option value="va_discreta">Nivel 6: VA Discretas (50)</option><option value="va_continua">Nivel 7: VA Continuas (50)</option>
 <option value="marginales">Nivel 8: Marginales (50)</option><option value="acumuladas">Nivel 9: Acumuladas (50)</option>
 <option value="maestro">👑 Maestro: 600 - TODOS</option></select>
-<div class="seo"><b>¿Qué es AzarLab?</b><br>AzarLab es una plataforma educativa gratuita para aprender probabilidad jugando. Practica distribuciones Binomial, Poisson, Geométrica, Hipergeométrica y Binomial Negativa, variables aleatorias discretas y continuas, funciones marginales y funciones acumuladas, con 600 ejercicios sin repetir y simulador Montecarlo. Ideal para estudiantes que preparan su examen de probabilidad.</div>
-<div class="footer"><b>Hecho por Christian Lagunes</b><p>12 × 50 = 600 • Sin repetir • Maestro = todos los niveles</p><p style="color:#1cb0f6;font-weight:800">v19 - 600 + SEO</p></div>
+<div class="seo"><b>¿Qué es AzarLab?</b><br>AzarLab es una plataforma educativa gratuita para aprender probabilidad jugando. Practica distribuciones Binomial, Poisson, Geométrica, Hipergeométrica y Binomial Negativa, variables aleatorias discretas y continuas, funciones marginales y funciones acumuladas, con 600 ejercicios sin repetir. Ideal para estudiantes que preparan su examen de probabilidad.</div>
+<div class="footer"><b>Hecho por Christian Lagunes</b><p style="color:#1cb0f6;font-weight:800">v21 - Katex</p></div>
 <script>
 window.onerror=function(m){var p=document.getElementById('pregunta'); if(p) p.textContent='Error: '+m;};
 var xp=0,racha=0; try{xp=parseInt(localStorage.getItem('xp'))||0;racha=parseInt(localStorage.getItem('racha'))||0;}catch(e){}
@@ -46,7 +49,8 @@ function guardar(){try{localStorage.setItem('xp',xp);localStorage.setItem('racha
 function fact(n){return n<=1?1:n*fact(n-1);} function comb(n,k){return fact(n)/(fact(k)*fact(n-k));}
 function binom(n,k,p){return comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k);} function pois(l,k){return Math.exp(-l)*Math.pow(l,k)/fact(k);}
 function mez(a){return a.sort(function(){return Math.random()-0.5;});}
-function mostrarPista(){el('ayudaBox').style.display='block';var b=el('btnPista');b.textContent='💡 PISTA: Solo fórmula';b.disabled=true;}
+function render(){try{if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false},{left:'$$',right:'$$',display:true}],throwOnError:false});}}catch(e){}}
+function mostrarPista(){el('ayudaBox').style.display='block';var b=el('btnPista');b.textContent='💡 PISTA: Solo formula';b.disabled=true; render();}
 var resp=0,opts=[],nivelActual='conjuntos',esMaestro=false;
 function getMazo(n){try{var m=JSON.parse(localStorage.getItem('mazo_'+n)); if(m&&m.length) return m;}catch(e){} var a=[]; for(var i=0;i<50;i++) a.push(i); return mez(a);}
 function sacarId(n){var m=getMazo(n); var id=m.pop(); var h=50-m.length; if(m.length===0){var a=[]; for(var i=0;i<50;i++) a.push(i); try{localStorage.setItem('mazo_'+n,JSON.stringify(mez(a)));}catch(e){} el('banco').textContent='Vuelta completada! Mazo nuevo';} else {try{localStorage.setItem('mazo_'+n,JSON.stringify(m));}catch(e){}} el('contador').textContent='Ejercicio '+h+' / 50 - sin repetir'; el('barra').style.width=(h*2)+'%'; return id;}
@@ -60,18 +64,18 @@ function siguiente(){
  if(esMaestro){var pool=['conjuntos','discreta','continua','nivel25','literales','nivel35','reales_discretos','reales_continuos','va_discreta','va_continua','marginales','acumuladas']; N=pool[Math.floor(Math.random()*pool.length)];}
  var id=sacarId(N); var v=id%5, cx=Math.floor(id/5)%10, tipo=id%5;
  if(N==='conjuntos'){T='NIVEL 0 - CONJUNTOS'; var a1=2+cx, b1=3+v, inter=1+(id%3);
-  if(tipo===0){P='Si |A|='+a1+', |B|='+b1+', |A∩B|='+inter+'. ¿|A∪B|?'; A='Pista: |A∪B|=|A|+|B|-|A∩B|'; C=a1+b1-inter;}
-  else if(tipo===1){P='Si |A|='+a1+', |A∩B|='+inter+'. ¿|A-B|?'; A='Pista: |A-B|=|A|-|A∩B|'; C=a1-inter;}
-  else if(tipo===2){P='Si P(A)=0.'+(3+v)+' ¿P(Ac)?'; A='Pista: P(Ac)=1-P(A)'; C=Math.round((1-(0.3+v*0.1))*100)/100; O=[C,Math.round((0.3+v*0.1)*100)/100,1,0];}
-  else if(tipo===3){P='Universo 12, A tiene '+a1+'. ¿Cuántos tiene Ac?'; A='Pista: Total - |A|'; C=12-a1;}
-  else{P='Si |A|='+a1+', |B|='+b1+'. ¿|A|+|B|?'; A='Pista: Suma'; C=a1+b1;}
+  if(tipo===0){P='Si $|A|='+a1+',\\ |B|='+b1+',\\ |A \\cap B|='+inter+'$. ¿Cuánto es $|A \\cup B|$?'; A='Pista: $|A \\cup B| = |A| + |B| - |A \\cap B|$'; C=a1+b1-inter;}
+  else if(tipo===1){P='Si $|A|='+a1+',\\ |A \\cap B|='+inter+'$. ¿Cuánto es $|A - B|$?'; A='Pista: $|A - B| = |A| - |A \\cap B|$'; C=a1-inter;}
+  else if(tipo===2){P='Si $P(A)=0.'+(3+v)+'$ ¿Cuánto es $P(A^c)$?'; A='Pista: $P(A^c) = 1 - P(A)$'; C=Math.round((1-(0.3+v*0.1))*100)/100; O=[C,Math.round((0.3+v*0.1)*100)/100,1,0];}
+  else if(tipo===3){P='Universo de 12 elementos, $A$ tiene '+a1+'. ¿Cuántos tiene $A^c$?'; A='Pista: Complemento = total $- |A|$'; C=12-a1;}
+  else{P='Si $|A|='+a1+',\\ |B|='+b1+'$. ¿Cuánto es $|A| + |B|$?'; A='Pista: Suma directa'; C=a1+b1;}
   if(!O.length){var s={}; s[C]=true; O=[C]; while(O.length<4){var f=C+Math.floor(Math.random()*5)-2; if(f>=0&&!s[f]){s[f]=true;O.push(f);}}}
  } else if(N==='discreta'||N==='reales_discretos'){T=N==='discreta'?'NIVEL 1 - DISCRETAS':'NIVEL 4 - REALES DISCRETOS';
-  if(id%2===0){var n=4+v, k=1+(v%3), ps=[0.5,0.25,0.1,0.6,0.3,0.9,0.2,0.4,0.8,0.5][cx]; C=Math.round(binom(n,k,ps)*1000)/1000; P='Se hacen '+n+' intentos p='+ps+'. ¿P exactamente '+k+'?'; A='Pista: C(n,k)*p^k*(1-p)^(n-k)';}
-  else{var lam=1+v, k2=v%4; C=Math.round(pois(lam,k2)*1000)/1000; P='Llegan en promedio '+lam+' por hora. ¿P exactamente '+k2+'?'; A='Pista: e^-λ*λ^k/k!';} O=num(C);
+  if(id%2===0){var n=4+v, k=1+(v%3), ps=[0.5,0.25,0.1,0.6,0.3,0.9,0.2,0.4,0.8,0.5][cx]; C=Math.round(binom(n,k,ps)*1000)/1000; P='Se hacen $'+n+'$ intentos con $p='+ps+'$. ¿$P$ de exactamente $'+k+'$ éxitos?'; A='Pista: $P = \\binom{n}{k} p^k (1-p)^{n-k}$';}
+  else{var lam=1+v, k2=v%4; C=Math.round(pois(lam,k2)*1000)/1000; P='Llegan en promedio $'+lam+'$ por hora. ¿$P$ de que lleguen exactamente $'+k2+'$?'; A='Pista: $P = e^{-\\lambda} \\lambda^k / k!$';} O=num(C);
  } else if(N==='continua'||N==='reales_continuos'){T=N==='continua'?'NIVEL 2 - CONTINUAS':'NIVEL 5 - REALES CONTINUOS';
-  if(id%5!==4){var b=10+v*8, x1=1+v, x2=x1+2+v; C=Math.round(((x2-x1)/b)*1000)/1000; P='X~Uniforme(0,'+b+'). ¿P('+x1+'<X<'+x2+')?'; A='Pista: (x2-x1)/(b-a)';}
-  else{var med=[170,100,50,80][cx%4], dv=med===170?10:5, sig=1+(v%2); C=sig===1?0.68:0.95; P='Normal media '+med+', desv '+dv+'. ¿P entre '+(med-sig*dv)+' y '+(med+sig*dv)+'?'; A='Pista: 68-95-99';} O=num(C);
+  if(id%5!==4){var b=10+v*8, x1=1+v, x2=x1+2+v; C=Math.round(((x2-x1)/b)*1000)/1000; P='$X \\sim \\text{Uniforme}(0,'+b+')$. ¿$P('+x1+' < X < '+x2+')$?'; A='Pista: $P = (x_2 - x_1)/(b-a)$';}
+  else{var med=[170,100,50,80][cx%4], dv=med===170?10:5, sig=1+(v%2); C=sig===1?0.68:0.95; P='Normal media $'+med+'$, desv $'+dv+'$. ¿$P$ entre $'+(med-sig*dv)+'$ y $'+(med+sig*dv)+'$?'; A='Pista: Regla 68-95-99';} O=num(C);
  } else if(N==='nivel25'){T='NIVEL 2.5 - RECONOCER';
   var rp=['clientes por hora','accidentes por semana','spam por hora','quejas por dia','llamadas por minuto','errores por pagina','pacientes por turno','sismos por año'];
   var rb=['moneda 10 veces','8 dados, seises','5 focos, 10% defectuosos','12 preguntas, adivinas','7 personas, 60% en linea','vacuna 90%, 9 personas','vendedor 30%, 10 clientes','6 piezas, 20% defectuosas'];
@@ -79,60 +83,51 @@ function siguiente(){
   var rh=['10 focos, 3 defectuosos, sacas 4 SIN reemplazo','20 cartas, 5 ases, sacas 3 SIN reemplazo','15 alumnos, 6 mujeres, eliges 4 SIN reemplazo','12 bolas, 4 rojas, sacas 3 SIN reemplazo','30 piezas, 5 defectuosas, sacas 6 SIN reemplazo','50 productos, 10 danados, sacas 5 SIN reemplazo','8 galletas, 2 con chispas, tomas 3 SIN reemplazo','40 personas, 10 fuman, eliges 8 SIN reemplazo'];
   var rbn=['moneda hasta 3 aguilas','dado hasta 2 seises','disparas hasta 2 blancos','juegas hasta 3 victorias','llamas hasta 2 contestadas','boletos hasta 2 premios','piezas hasta 3 defectuosas','intentas hasta 2 prendidas'];
   if(id<8){P='En promedio hay '+rp[id]+'. ¿Qué distribución?'; A='Pista: Frase clave: EN PROMEDIO'; C='Poisson'; O=['Poisson','Binomial','Geométrica','Hipergeométrica','Binomial Negativa'];}
-  else if(id<16){P='Lanzas / revisas: '+rb[id-8]+'. ¿Qué distribución?'; A='Pista: Frase clave: n VECES'; C='Binomial'; O=['Binomial','Poisson','Geométrica','Hipergeométrica','Binomial Negativa'];}
-  else if(id<24){P='Lanzas: '+rg[id-16]+'. ¿Qué distribución?'; A='Pista: Frase clave: HASTA 1er ÉXITO'; C='Geométrica'; O=['Geométrica','Binomial','Poisson','Hipergeométrica','Binomial Negativa'];}
+  else if(id<16){P='Lanzas / revisas: '+rb[id-8]+'. ¿Qué distribución?'; A='Pista: Frase clave: $n$ VECES'; C='Binomial'; O=['Binomial','Poisson','Geométrica','Hipergeométrica','Binomial Negativa'];}
+  else if(id<24){P='Lanzas: '+rg[id-16]+'. ¿Qué distribución?'; A='Pista: Frase clave: HASTA 1er EXITO'; C='Geométrica'; O=['Geométrica','Binomial','Poisson','Hipergeométrica','Binomial Negativa'];}
   else if(id<32){P='De: '+rh[id-24]+'. ¿Qué distribución?'; A='Pista: Frase clave: SIN REEMPLAZO'; C='Hipergeométrica'; O=['Hipergeométrica','Binomial','Poisson','Geométrica','Binomial Negativa'];}
-  else if(id<40){P='Lanzas: '+rbn[id-32]+'. ¿Qué distribución?'; A='Pista: Frase clave: HASTA EL 3er / 2do ÉXITO'; C='Binomial Negativa'; O=['Binomial Negativa','Binomial','Geométrica','Poisson','Hipergeométrica'];}
-  else{var vv=[[0.2,0.3,0.5,'Sí, es válida'],[0.4,0.4,0.4,'No, suma ≠ 1'],[0.5,0.6,-0.1,'No, hay negativa'],[0.1,0.2,0.7,'Sí, es válida'],[0.3,0.3,0.3,'No, suma ≠ 1'],[0.6,0.5,-0.2,'No, hay negativa'],[0.25,0.25,0.5,'Sí, es válida'],[0.8,0.1,0.1,'Sí, es válida'],[0.5,0.5,0.5,'No, suma ≠ 1'],[0.9,0.2,-0.1,'No, hay negativa']][id-40]; P='¿Es pmf válida? p0='+vv[0]+', p1='+vv[1]+', p2='+vv[2]; A='Pista: p>=0 y suma=1'; C=vv[3]; O=['Sí, es válida','No, suma ≠ 1','No, hay negativa','No, le falta un valor'];}
+  else if(id<40){P='Lanzas: '+rbn[id-32]+'. ¿Qué distribución?'; A='Pista: Frase clave: HASTA EL 3er / 2do EXITO'; C='Binomial Negativa'; O=['Binomial Negativa','Binomial','Geométrica','Poisson','Hipergeométrica'];}
+  else{var vv=[[0.2,0.3,0.5,'Sí, es válida'],[0.4,0.4,0.4,'No, suma ≠ 1'],[0.5,0.6,-0.1,'No, hay negativa'],[0.1,0.2,0.7,'Sí, es válida'],[0.3,0.3,0.3,'No, suma ≠ 1'],[0.6,0.5,-0.2,'No, hay negativa'],[0.25,0.25,0.5,'Sí, es válida'],[0.8,0.1,0.1,'Sí, es válida'],[0.5,0.5,0.5,'No, suma ≠ 1'],[0.9,0.2,-0.1,'No, hay negativa']][id-40]; P='¿Es pmf válida? $p(0)='+vv[0]+',\\ p(1)='+vv[1]+',\\ p(2)='+vv[2]+'$'; A='Pista: $p(x) \\ge 0$ y $\\sum p(x) = 1$'; C=vv[3]; O=['Sí, es válida','No, suma ≠ 1','No, hay negativa','No, le falta un valor'];}
  } else if(N==='literales'){T='NIVEL 3 - LITERALES'; var L=[['a','b','c'],['p','q','r'],['x','y','z'],['m','n','k'],['a','c','d'],['b','c','e'],['p','r','s'],['n','m','p'],['a','b','d'],['x','y','w']][cx];
-  if(tipo===0){P='P(A)='+L[0]+', P(B)='+L[1]+', P(A∩B)='+L[2]+'. ¿P(A∪B)?'; C=L[0]+' + '+L[1]+' - '+L[2]; O=[C,L[0]+' + '+L[1]+' + '+L[2],L[0]+' - '+L[1],L[0]+' * '+L[1]];}
-  else if(tipo===1){P='P(A)='+L[0]+'. ¿P(Ac)?'; C='1 - '+L[0]; O=[C,'1 + '+L[0],L[0]+' - 1',L[0]];}
-  else if(tipo===2){P='|A|='+L[0]+', |B|='+L[1]+', |A∩B|='+L[2]+'. ¿|A∪B|?'; C=L[0]+' + '+L[1]+' - '+L[2]; O=[C,L[0]+' + '+L[1]+' + '+L[2],L[0]+' - '+L[1],L[0]+' * '+L[1]];}
-  else if(tipo===3){P='P(A)='+L[0]+', P(A∩B)='+L[2]+'. ¿P(A-B)?'; C=L[0]+' - '+L[2]; O=[C,L[0]+' + '+L[2],L[2]+' - '+L[0],L[0]+' * '+L[2]];}
-  else{P='P(A∩B)='+L[2]+', P(B)='+L[1]+'. ¿P(A|B)?'; C=L[2]+' / '+L[1]; O=[C,L[1]+' / '+L[2],L[1]+' - '+L[2],L[1]+' + '+L[2]];} A='Pista: Fórmulas conjuntos';
- } else if(N==='nivel35'){T='NIVEL 3.5 - CONTINUAS'; var F=['2x','x','-2x+2','-x','3x2','1','2','x+1','4x3','-x+1'][cx]; var ok=[true,false,true,false,true,true,false,false,true,false][cx];
-  if(tipo===0){P='¿f(x)='+F+' en [0,1] es densidad válida?'; A='Pista: f>=0 y integral=1'; C=ok?'Sí, es válida':'No, es inválida'; O=['Sí, es válida','No, es inválida','No, integra ≠ 1','No, falla no negatividad'];}
-  else if(tipo===1){P='¿2 condiciones para densidad válida?'; A='Pista: No negatividad y área'; C='f(x) ≥ 0 y ∫ f(x) = 1'; O=[C,'f(x) ≤ 0 y ∫ = 0','f(x) ≥ 1 y ∫ = 0','f(x) = 0 y ∫ = 1'];}
-  else if(tipo===2){P='Si f(x)=k*x en [0,1] es densidad, ¿k?'; A='Pista: ∫ k*x=1'; C='k = 2'; O=['k = 2','k = 1','k = 0.5','k = 4'];}
-  else if(tipo===3){P='Si f(x)=k*x2 en [0,1] es densidad, ¿k?'; A='Pista: ∫ k*x2=k/3=1'; C='k = 3'; O=['k = 3','k = 2','k = 1','k = 4'];}
-  else{P='¿f(x)='+F+' cumple f>=0?'; A='Pista: Revisa signo'; C=F.charAt(0)==='-'?'No, puede ser negativa':'Sí, siempre ≥ 0'; O=['Sí, siempre ≥ 0','No, puede ser negativa','No, integra ≠ 1','Sí, si integra 1'];}
+  if(tipo===0){P='Si $P(A)='+L[0]+',\\ P(B)='+L[1]+',\\ P(A \\cap B)='+L[2]+'$. ¿$P(A \\cup B)$?'; C='$'+L[0]+' + '+L[1]+' - '+L[2]+'$'; O=[C,'$'+L[0]+' + '+L[1]+' + '+L[2]+'$','$'+L[0]+' - '+L[1]+'$','$'+L[0]+' \\cdot '+L[1]+'$'];}
+  else if(tipo===1){P='Si $P(A)='+L[0]+'$. ¿$P(A^c)$?'; C='$1 - '+L[0]+'$'; O=[C,'$1 + '+L[0]+'$','$'+L[0]+' - 1$','$'+L[0]+'$'];}
+  else if(tipo===2){P='Si $|A|='+L[0]+',\\ |B|='+L[1]+',\\ |A \\cap B|='+L[2]+'$. ¿$|A \\cup B|$?'; C='$'+L[0]+' + '+L[1]+' - '+L[2]+'$'; O=[C,'$'+L[0]+' + '+L[1]+' + '+L[2]+'$','$'+L[0]+' - '+L[1]+'$','$'+L[0]+' \\cdot '+L[1]+'$'];}
+  else if(tipo===3){P='Si $P(A)='+L[0]+',\\ P(A \\cap B)='+L[2]+'$. ¿$P(A-B)$?'; C='$'+L[0]+' - '+L[2]+'$'; O=[C,'$'+L[0]+' + '+L[2]+'$','$'+L[2]+' - '+L[0]+'$','$'+L[0]+' \\cdot '+L[2]+'$'];}
+  else{P='Si $P(A \\cap B)='+L[2]+',\\ P(B)='+L[1]+'$. ¿$P(A|B)$?'; C='$'+L[2]+' / '+L[1]+'$'; O=[C,'$'+L[1]+' / '+L[2]+'$','$'+L[1]+' - '+L[2]+'$','$'+L[1]+' + '+L[2]+'$'];} A='Pista: Formulas de conjuntos';
+ } else if(N==='nivel35'){T='NIVEL 3.5 - CONTINUAS'; var F=['2x','x','-2x+2','-x','3x^2','1','2','x+1','4x^3','-x+1'][cx]; var ok=[true,false,true,false,true,true,false,false,true,false][cx];
+  if(tipo===0){P='¿$f(x)='+F+'$ en $[0,1]$ es densidad válida?'; A='Pista: $f(x) \\ge 0$ y $\\int f(x) = 1$'; C=ok?'Sí, es válida':'No, es inválida'; O=['Sí, es válida','No, es inválida','No, integra ≠ 1','No, falla no negatividad'];}
+  else if(tipo===1){P='¿2 condiciones para densidad válida?'; A='Pista: No negatividad y area'; C='$f(x) \\ge 0$ y $\\int f(x) = 1$'; O=[C,'$f(x) \\le 0$ y $\\int = 0$','$f(x) \\ge 1$ y $\\int = 0$','$f(x) = 0$ y $\\int = 1$'];}
+  else if(tipo===2){P='Si $f(x)=k \\cdot x$ en $[0,1]$ es densidad, ¿$k$?'; A='Pista: $\\int k \\cdot x = 1$'; C='$k = 2$'; O=['$k = 2$','$k = 1$','$k = 0.5$','$k = 4$'];}
+  else if(tipo===3){P='Si $f(x)=k \\cdot x^2$ en $[0,1]$ es densidad, ¿$k$?'; A='Pista: $\\int k \\cdot x^2 = k/3 = 1$'; C='$k = 3$'; O=['$k = 3$','$k = 2$','$k = 1$','$k = 4$'];}
+  else{P='¿$f(x)='+F+'$ cumple $f(x) \\ge 0$?'; A='Pista: Revisa signo'; C=F.charAt(0)==='-'?'No, puede ser negativa':'Sí, siempre ≥ 0'; O=['Sí, siempre ≥ 0','No, puede ser negativa','No, integra ≠ 1','Sí, si integra 1'];}
  } else if(N==='va_discreta'){T='NIVEL 6 - VA DISCRETAS';
   var pmfs=[[0.2,0.3,0.5],[0.1,0.2,0.7],[0.25,0.25,0.5],[0.8,0.1,0.1],[0.3,0.4,0.3],[0.5,0.3,0.2],[0.1,0.5,0.4],[0.4,0.4,0.2],[0.6,0.2,0.2],[0.2,0.6,0.2]];
   var pm=pmfs[cx]; var EX=Math.round((pm[1]+pm[2]*2)*100)/100; var EX2=pm[1]+pm[2]*4; var VAR=Math.round((EX2-EX*EX)*100)/100;
-  if(tipo===0){P='p0='+pm[0]+', p1='+pm[1]+', p2='+pm[2]+'. ¿E[X]?'; A='Pista: E=Σ x·p(x)'; C=EX; O=numG(C);}
-  else if(tipo===1){P='p0='+pm[0]+', p1='+pm[1]+', p2='+pm[2]+'. ¿Var(X)?'; A='Pista: Var=E[X2]-(E[X])2'; C=VAR; O=numG(C);}
-  else if(tipo===2){P='p0='+pm[0]+', p1='+pm[1]+', p2='+pm[2]+'. ¿P(X=1)?'; A='Pista: Lee p1'; C=pm[1]; O=num(C);}
-  else if(tipo===3){P='p0='+pm[0]+', p1='+pm[1]+', p2='+pm[2]+'. ¿E[X2]?'; A='Pista: E[X2]=1·p1+4·p2'; C=Math.round(EX2*100)/100; O=numG(C);}
-  else{P='p0='+pm[0]+', p1='+pm[1]+', p2='+pm[2]+'. ¿P(X≤1)?'; A='Pista: p0+p1'; C=Math.round((pm[0]+pm[1])*100)/100; O=num(C);}
+  if(tipo===0){P='$p(0)='+pm[0]+',\\ p(1)='+pm[1]+',\\ p(2)='+pm[2]+'$. ¿Cuánto es $E[X]$?'; A='Pista: $E[X] = \\sum x \\cdot p(x)$'; C=EX; O=numG(C);}
+  else if(tipo===1){P='$p(0)='+pm[0]+',\\ p(1)='+pm[1]+',\\ p(2)='+pm[2]+'$. ¿Cuánto es $Var(X)$?'; A='Pista: $Var = E[X^2] - (E[X])^2$'; C=VAR; O=numG(C);}
+  else if(tipo===2){P='$p(0)='+pm[0]+',\\ p(1)='+pm[1]+',\\ p(2)='+pm[2]+'$. ¿Cuánto es $P(X=1)$?'; A='Pista: Lee $p(1)$'; C=pm[1]; O=num(C);}
+  else if(tipo===3){P='$p(0)='+pm[0]+',\\ p(1)='+pm[1]+',\\ p(2)='+pm[2]+'$. ¿Cuánto es $E[X^2]$?'; A='Pista: $E[X^2] = 1 \\cdot p(1) + 4 \\cdot p(2)$'; C=Math.round(EX2*100)/100; O=numG(C);}
+  else{P='$p(0)='+pm[0]+',\\ p(1)='+pm[1]+',\\ p(2)='+pm[2]+'$. ¿Cuánto es $P(X \\le 1)$?'; A='Pista: $p(0)+p(1)$'; C=Math.round((pm[0]+pm[1])*100)/100; O=num(C);}
  } else if(N==='va_continua'){T='NIVEL 7 - VA CONTINUAS';
-  var funcs=[{f:'2x',E:0.67,E2:0.5,Var:0.06},{f:'3x2',E:0.75,E2:0.6,Var:0.04},{f:'1',E:0.5,E2:0.33,Var:0.08},{f:'4x3',E:0.8,E2:0.67,Var:0.03},{f:'2x',E:0.67,E2:0.5,Var:0.06},{f:'3x2',E:0.75,E2:0.6,Var:0.04},{f:'1',E:0.5,E2:0.33,Var:0.08},{f:'4x3',E:0.8,E2:0.67,Var:0.03},{f:'2x',E:0.67,E2:0.5,Var:0.06},{f:'3x2',E:0.75,E2:0.6,Var:0.04}];
+  var funcs=[{f:'2x',E:0.67,E2:0.5,Var:0.06},{f:'3x^2',E:0.75,E2:0.6,Var:0.04},{f:'1',E:0.5,E2:0.33,Var:0.08},{f:'4x^3',E:0.8,E2:0.67,Var:0.03},{f:'2x',E:0.67,E2:0.5,Var:0.06},{f:'3x^2',E:0.75,E2:0.6,Var:0.04},{f:'1',E:0.5,E2:0.33,Var:0.08},{f:'4x^3',E:0.8,E2:0.67,Var:0.03},{f:'2x',E:0.67,E2:0.5,Var:0.06},{f:'3x^2',E:0.75,E2:0.6,Var:0.04}];
   var fc=funcs[cx];
-  if(tipo===0){P='f(x)='+fc.f+' en [0,1]. ¿E[X]?'; A='Pista: ∫ x·f(x)'; C=fc.E; O=numG(C);}
-  else if(tipo===1){P='f(x)='+fc.f+' en [0,1]. ¿Var(X)?'; A='Pista: E[X2]-(E[X])2'; C=fc.Var; O=numG(C);}
-  else if(tipo===2){P='f(x)='+fc.f+' en [0,1]. ¿E[X2]?'; A='Pista: ∫ x2·f(x)'; C=fc.E2; O=numG(C);}
-  else if(tipo===3){P='f(x)='+fc.f+' en [0,1]. ¿P(0<X<0.5)?'; A='Pista: ∫0 a 0.5 f(x)'; C=fc.f==='2x'?0.25:fc.f==='3x2'?0.13:fc.f==='1'?0.5:0.06; O=num(C);}
-  else{P='f(x)='+fc.f+' en [0,1]. ¿Fórmula E[X]?'; A='Pista: Integral'; C='∫ x·f(x) dx'; O=[C,'∫ f(x) dx','Σ x·p(x)','∫ x2·f(x) dx'];}
+  if(tipo===0){P='$f(x)='+fc.f+'$ en $[0,1]$. ¿Cuánto es $E[X]$?'; A='Pista: $E[X] = \\int_0^1 x \\cdot f(x) dx$'; C=fc.E; O=numG(C);}
+  else if(tipo===1){P='$f(x)='+fc.f+'$ en $[0,1]$. ¿Cuánto es $Var(X)$?'; A='Pista: $Var = E[X^2] - (E[X])^2$'; C=fc.Var; O=numG(C);}
+  else if(tipo===2){P='$f(x)='+fc.f+'$ en $[0,1]$. ¿Cuánto es $E[X^2]$?'; A='Pista: $E[X^2] = \\int_0^1 x^2 \\cdot f(x) dx$'; C=fc.E2; O=numG(C);}
+  else if(tipo===3){P='$f(x)='+fc.f+'$ en $[0,1]$. ¿$P(0 < X < 0.5)$?'; A='Pista: $\\int_0^{0.5} f(x) dx$'; C=fc.f==='2x'?0.25:fc.f==='3x^2'?0.13:fc.f==='1'?0.5:0.06; O=num(C);}
+  else{P='$f(x)='+fc.f+'$ en $[0,1]$. ¿Fórmula de $E[X]$?'; A='Pista: Integral'; C='$\\int x \\cdot f(x) dx$'; O=[C,'$\\int f(x) dx$','$\\sum x \\cdot p(x)$','$\\int x^2 \\cdot f(x) dx$'];}
  } else if(N==='marginales'){T='NIVEL 8 - MARGINALES';
   var joints=[[0.1,0.2,0.3,0.4],[0.2,0.1,0.4,0.3],[0.25,0.25,0.25,0.25],[0.4,0.1,0.2,0.3],[0.1,0.3,0.2,0.4],[0.3,0.2,0.1,0.4],[0.2,0.3,0.3,0.2],[0.05,0.35,0.35,0.25],[0.15,0.35,0.3,0.2],[0.3,0.3,0.2,0.2]];
   var jt=joints[cx]; var fX0=Math.round((jt[0]+jt[1])*100)/100, fX1=Math.round((jt[2]+jt[3])*100)/100, fY0=Math.round((jt[0]+jt[2])*100)/100, fY1=Math.round((jt[1]+jt[3])*100)/100;
-  if(tipo===0){P='f00='+jt[0]+', f01='+jt[1]+', f10='+jt[2]+', f11='+jt[3]+'. ¿f_X(0)?'; A='Pista: f00+f01 fila'; C=fX0; O=num(C);}
-  else if(tipo===1){P='f00='+jt[0]+', f01='+jt[1]+', f10='+jt[2]+', f11='+jt[3]+'. ¿f_X(1)?'; A='Pista: f10+f11'; C=fX1; O=num(C);}
-  else if(tipo===2){P='f00='+jt[0]+', f01='+jt[1]+', f10='+jt[2]+', f11='+jt[3]+'. ¿f_Y(0)?'; A='Pista: f00+f10 columna'; C=fY0; O=num(C);}
-  else if(tipo===3){P='f00='+jt[0]+', f01='+jt[1]+', f10='+jt[2]+', f11='+jt[3]+'. ¿f_Y(1)?'; A='Pista: f01+f11'; C=fY1; O=num(C);}
-  else{P='¿Fórmula f_X(x)?'; A='Pista: Suma sobre y'; C='Σ f(x,y) sobre y'; O=[C,'∫ f(x,y) dy','Σ f(x,y) sobre x','f(x,y)/f_Y(y)'];}
+  if(tipo===0){P='$f(0,0)='+jt[0]+',\\ f(0,1)='+jt[1]+',\\ f(1,0)='+jt[2]+',\\ f(1,1)='+jt[3]+'$. ¿Cuánto es $f_X(0)$?'; A='Pista: $f_X(0) = f(0,0) + f(0,1)$ fila'; C=fX0; O=num(C);}
+  else if(tipo===1){P='$f(0,0)='+jt[0]+',\\ f(0,1)='+jt[1]+',\\ f(1,0)='+jt[2]+',\\ f(1,1)='+jt[3]+'$. ¿Cuánto es $f_X(1)$?'; A='Pista: $f_X(1) = f(1,0) + f(1,1)$'; C=fX1; O=num(C);}
+  else if(tipo===2){P='$f(0,0)='+jt[0]+',\\ f(0,1)='+jt[1]+',\\ f(1,0)='+jt[2]+',\\ f(1,1)='+jt[3]+'$. ¿Cuánto es $f_Y(0)$?'; A='Pista: $f_Y(0) = f(0,0) + f(1,0)$ columna'; C=fY0; O=num(C);}
+  else if(tipo===3){P='$f(0,0)='+jt[0]+',\\ f(0,1)='+jt[1]+',\\ f(1,0)='+jt[2]+',\\ f(1,1)='+jt[3]+'$. ¿Cuánto es $f_Y(1)$?'; A='Pista: $f_Y(1) = f(0,1) + f(1,1)$'; C=fY1; O=num(C);}
+  else{P='¿Fórmula de $f_X(x)$?'; A='Pista: Suma sobre $y$'; C='$\\sum_y f(x,y)$'; O=[C,'$\\int f(x,y) dy$','$\\sum_x f(x,y)$','$f(x,y) / f_Y(y)$'];}
  } else if(N==='acumuladas'){T='NIVEL 9 - ACUMULADAS';
-  var pairs=[{F:'x2',f:'2x',F05:0.25},{F:'x3',f:'3x2',F05:0.13},{F:'x',f:'1',F05:0.5},{F:'x4',f:'4x3',F05:0.06},{F:'x2',f:'2x',F05:0.25},{F:'x3',f:'3x2',F05:0.13},{F:'x',f:'1',F05:0.5},{F:'x4',f:'4x3',F05:0.06},{F:'x2',f:'2x',F05:0.25},{F:'x3',f:'3x2',F05:0.13}];
+  var pairs=[{F:'x^2',f:'2x',F05:0.25},{F:'x^3',f:'3x^2',F05:0.13},{F:'x',f:'1',F05:0.5},{F:'x^4',f:'4x^3',F05:0.06},{F:'x^2',f:'2x',F05:0.25},{F:'x^3',f:'3x^2',F05:0.13},{F:'x',f:'1',F05:0.5},{F:'x^4',f:'4x^3',F05:0.06},{F:'x^2',f:'2x',F05:0.25},{F:'x^3',f:'3x^2',F05:0.13}];
   var pr=pairs[cx];
-  if(tipo===0){P='Si F(x)='+pr.F+' en [0,1]. ¿f(x)?'; A='Pista: f = derivada de F'; C=pr.f; O=[C,'x2','3x','1','x'];}
-  else if(tipo===1){P='Si f(x)='+pr.f+' en [0,1]. ¿F(x)?'; A='Pista: F = integral de f'; C=pr.F; O=[C,'2x','3x2','x','x4'];}
-  else if(tipo===2){P='Si F(x)='+pr.F+'. ¿F(0.5)?'; A='Pista: Sustituye 0.5'; C=pr.F05; O=num(C);}
-  else if(tipo===3){P='p0=0.2, p1=0.5, p2=0.3. ¿F(1)?'; A='Pista: F(1)=p0+p1'; C=0.7; O=num(C);}
-  else{P='F(1)=0.7, F(0)=0.2. ¿p(1)?'; A='Pista: p=F(x)-F(x-1)'; C=0.5; O=num(C);}
- }
- if(esMaestro){T='👑 MAESTRO - '+T;}
- resp=C; opts=mez(O); el('pregunta').textContent=P; el('ayuda').textContent=A; el('tema').textContent=T;
- var h=''; for(var i=0;i<opts.length;i++){h+='<button class="opt" onclick="responderIdx('+i+',this)">'+opts[i]+'</button>';} el('opciones').innerHTML=h;
-}
-function responderIdx(i,b){var v=opts[i]; if(v===resp){el('msg').innerHTML='<span class="good">¡Correcto! +10 XP</span>'; xp+=10; racha++; b.style.background='#d7ffb8';} else {el('msg').innerHTML='<span class="bad">Mal, era '+resp+'</span>'; racha=0; b.style.background='#ffdfe0';} guardar();}
-guardar(); siguienteSeguro();
-</script></body></html>
+  if(tipo===0){P='Si $F(x)='+pr.F+'$ en $[0,1]$. ¿Cuánto es $f(x)$?'; A='Pista: $f(x)$ es la derivada de $F(x)$'; C='$'+pr.f+'$'; O=[C,'$x^2$','$3x$','$1$','$x$'];}
+  else if(tipo===1){P='Si $f(x)='+pr.f+'$ en $[0,1]$. ¿Cuánto es $F(x)$?'; A='Pista: $F(x) = \\int_0^x f(t) dt$'; C='$'+pr.F+'$'; O=[C,'$2x$','$3x^2$','$x$','$x^4$'];}
+  else if(tipo===2){P='Si $F(x)='+pr.F+'$. ¿Cuánto es $F(0.5)$?'; A='Pista: Sustituye $0.5$'; C=pr.F05; O=num(C);}
+  else if(tipo===3){P='$p(0)=0.2,\\ p(1)=0.5,\\ p(2
