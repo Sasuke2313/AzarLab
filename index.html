@@ -3,10 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ProbaLingo</title>
+<title>AzarLab - Aprende Probabilidad Jugando</title>
 <style>
   *{box-sizing:border-box;font-family:system-ui, sans-serif}
   body{margin:0;background:#f0f4ff;padding:16px;max-width:480px;margin:auto}
+  .logo{text-align:center;font-size:28px;font-weight:900;letter-spacing:1px;margin:10px 0 2px}
+  .logo span{color:#1cb0f6}
+  .slogan{text-align:center;color:#888;font-size:12px;margin:0 0 14px;font-weight:700;letter-spacing:1px}
   .top{display:flex;justify-content:space-between;align-items:center;background:white;padding:12px 16px;border-radius:16px;box-shadow:0 2px 10px #0001}
   .hearts{color:#ff4b4b;font-weight:900;font-size:18px}
   .xp{color:#58cc02;font-weight:900}
@@ -21,9 +24,15 @@
   #msg{margin-top:12px;font-weight:800;text-align:center;min-height:24px}
   .good{color:#58cc02}.bad{color:#ff4b4b}
   select{width:100%;padding:12px;border-radius:12px;border:2px solid #e5e5e5;font-weight:700;margin:10px 0}
+  .footer{text-align:center;margin-top:20px;padding:16px 0;border-top:2px solid #e5e5e5}
+  .footer b{font-size:15px;color:#222}
+  .footer p{font-size:12px;color:#999;margin:4px 0 0}
 </style>
 </head>
 <body>
+
+<div class="logo">AZAR<span>LAB</span> 🎲</div>
+<p class="slogan">APRENDE PROBABILIDAD JUGANDO</p>
 
 <div class="top">
   <div class="hearts">❤️ ∞ ILIMITADO</div>
@@ -45,47 +54,43 @@
   <option value="discreta">Nivel 1: Variables Discretas (Binomial / Poisson)</option>
   <option value="continua">Nivel 2: Variables Continuas (Uniforme)</option>
 </select>
-<p style="text-align:center;color:#999;font-size:12px">ProbaLingo • Modo práctica ilimitada • Sin vidas</p>
+
+<div class="footer">
+  <b>Hecho por Christian Lagunes</b>
+  <p>AzarLab • Modo práctica ilimitada • Sin vidas</p>
+  <p>© 2026 Christian Lagunes - Todos los derechos reservados</p>
+</div>
 
 <script>
 let xp = parseInt(localStorage.getItem('xp')) || 0;
 let racha = parseInt(localStorage.getItem('racha')) || 0;
-
 function guardar(){
   localStorage.setItem('xp', xp);
   localStorage.setItem('racha', racha);
   document.getElementById('xp').textContent = xp;
   document.getElementById('streak').textContent = racha;
 }
-
 function fact(n){ return n<=1?1:n*fact(n-1); }
 function comb(n,k){ return fact(n)/(fact(k)*fact(n-k)); }
 function binom(n,k,p){ return comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); }
 function poisson(lam,k){ return Math.exp(-lam)*Math.pow(lam,k)/fact(k); }
 function mezclar(a){ return a.sort(()=>Math.random()-0.5); }
-
 let respuestaCorrecta = 0;
 let nivelActual = 'conjuntos';
 function cambiarNivel(){ nivelActual = document.getElementById('nivel').value; siguiente(); }
-
 function generarConjunto(){
-  // Genera un conjunto de 3-4 números del 1 al 8 sin repetir
   let nums = [1,2,3,4,5,6,7,8].sort(()=>Math.random()-0.5).slice(0, 3+Math.floor(Math.random()*2));
   return new Set(nums.sort((a,b)=>a-b));
 }
 function setToStr(s){ return "{" + [...s].join(", ") + "}"; }
-
 function siguiente(){
   document.getElementById('msg').textContent='';
   let pregunta, ayuda, correcta, tema;
-  let esTexto = false;
-
   if(nivelActual==='conjuntos'){
     let U = new Set([1,2,3,4,5,6,7,8]);
     let A = generarConjunto();
     let B = generarConjunto();
-    let tipo = Math.floor(Math.random()*5); // 0 unión, 1 intersección, 2 diferencia, 3 complemento, 4 cardinalidad
-
+    let tipo = Math.floor(Math.random()*5);
     if(tipo===0){
       let union = new Set([...A, ...B]);
       pregunta = `Si A = ${setToStr(A)} y B = ${setToStr(B)}. ¿Cuántos elementos tiene A ∪ B?`;
@@ -107,7 +112,6 @@ function siguiente(){
       ayuda = `Complemento = todo lo de U que NO está en A.\nAᶜ = ${setToStr(comp)}\n|Aᶜ| = ${comp.size}`;
       correcta = comp.size; tema = 'NIVEL 0 - COMPLEMENTO';
     } else {
-      // Fórmula |A ∪ B| = |A| + |B| - |A∩B|
       let inter = new Set([...A].filter(x=>B.has(x)));
       let unionSize = A.size + B.size - inter.size;
       pregunta = `Si |A| = ${A.size}, |B| = ${B.size} y |A ∩ B| = ${inter.size}. ¿Cuánto es |A ∪ B|?`;
@@ -139,13 +143,10 @@ function siguiente(){
     ayuda = `Uniforme: P = (${x2}-${x1})/(${b}-${a})`;
     tema = 'NIVEL 2 - UNIFORME CONTINUA';
   }
-
   respuestaCorrecta = correcta;
   document.getElementById('pregunta').textContent = pregunta;
   document.getElementById('ayuda').textContent = ayuda;
   document.getElementById('tema').textContent = tema;
-
-  // Opciones
   let ops = new Set([respuestaCorrecta]);
   while(ops.size < 4){
     let falso;
@@ -160,7 +161,6 @@ function siguiente(){
   let arr = mezclar([...ops]);
   document.getElementById('opciones').innerHTML = arr.map(v=>`<button class="opt" onclick="responder(${v}, this)">${v}</button>`).join('');
 }
-
 function responder(valor, btn){
   if(valor === respuestaCorrecta){
     document.getElementById('msg').innerHTML = '<span class="good">¡Correcto! +10 XP 🎉</span>';
@@ -171,7 +171,6 @@ function responder(valor, btn){
   }
   guardar();
 }
-
 guardar(); siguiente();
 </script>
 </body>
