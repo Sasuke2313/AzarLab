@@ -75,62 +75,43 @@
   <b>Hecho por Christian Lagunes</b>
   <p>AzarLab • 9 niveles × 50 = 450 ejercicios • Sin repetir</p>
   <p>© 2026 Christian Lagunes - Todos los derechos reservados</p>
-  <p style="color:#1cb0f6;font-weight:800">v15 - 450 SIN REPETIR</p>
+  <p style="color:#1cb0f6;font-weight:800">v16 - 450 SIN REPETIR</p>
 </div>
 
 <script>
 var xp=0, racha=0;
 try{ xp=parseInt(localStorage.getItem('xp'))||0; racha=parseInt(localStorage.getItem('racha'))||0; }catch(e){}
-function guardar(){ try{ localStorage.setItem('xp',xp); localStorage.setItem('racha',racha); }catch(e){}
-  document.getElementById('xp').textContent=xp; document.getElementById('streak').textContent=racha; }
+function el(id){ return document.getElementById(id); }
+function guardar(){ try{ localStorage.setItem('xp',xp); localStorage.setItem('racha',racha); }catch(e){} if(el('xp')) el('xp').textContent=xp; if(el('streak')) el('streak').textContent=racha; }
 function fact(n){ return n<=1?1:n*fact(n-1); }
 function comb(n,k){ return fact(n)/(fact(k)*fact(n-k)); }
 function binom(n,k,p){ return comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); }
 function poisson(lam,k){ return Math.exp(-lam)*Math.pow(lam,k)/fact(k); }
 function mezclar(a){ return a.sort(function(){ return Math.random()-0.5; }); }
-function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
-function mostrarPista(){ document.getElementById('ayudaBox').style.display='block'; var b=document.getElementById('btnPista'); b.textContent='💡 PISTA: Solo fórmula, tú calcula'; b.disabled=true; }
+function mostrarPista(){ if(el('ayudaBox')) el('ayudaBox').style.display='block'; var b=el('btnPista'); if(b){ b.textContent='💡 PISTA: Solo fórmula, tú calcula'; b.disabled=true; } }
 var respuestaCorrecta=0, opcionesActual=[], nivelActual='conjuntos', esMaestro=false;
-
-// ===== SISTEMA SIN REPETIR: MAZO DE 50 POR NIVEL =====
 function getMazo(nivel){
   var key='mazo_'+nivel;
-  try{
-    var m=JSON.parse(localStorage.getItem(key));
-    if(m && m.length>0) return m;
-  }catch(e){}
-  // Crear mazo nuevo 0..49 y barajarlo
-  var nuevo=[]; for(var i=0;i<50;i++) nuevo.push(i);
-  nuevo.sort(function(){ return Math.random()-0.5; });
-  return nuevo;
+  try{ var m=JSON.parse(localStorage.getItem(key)); if(m && m.length>0) return m; }catch(e){}
+  var nuevo=[]; for(var i=0;i<50;i++) nuevo.push(i); nuevo.sort(function(){ return Math.random()-0.5; }); return nuevo;
 }
 function sacarId(nivel){
-  var m=getMazo(nivel);
-  var id=m.pop(); // saca la siguiente carta, sin repetir
-  if(m.length===0){
-    // Se acabaron las 50, crear mazo nuevo para la siguiente vuelta
-    var nuevo=[]; for(var i=0;i<50;i++) nuevo.push(i);
-    nuevo.sort(function(){ return Math.random()-0.5; });
-    try{ localStorage.setItem('mazo_'+nivel, JSON.stringify(nuevo)); }catch(e){}
-    document.getElementById('banco').textContent='¡Vuelta completada! Mazo nuevo de 50 barajado 🔄';
-  } else {
-    try{ localStorage.setItem('mazo_'+nivel, JSON.stringify(m)); }catch(e){}
-  }
+  var m=getMazo(nivel); var id=m.pop();
   var hechos=50-m.length;
-  if(m.length===0) hechos=50;
-  document.getElementById('contador').textContent='Ejercicio '+hechos+' / 50 de este nivel - sin repetir';
-  document.getElementById('barra').style.width=(hechos/50*100)+'%';
+  if(m.length===0){ var nuevo=[]; for(var i=0;i<50;i++) nuevo.push(i); nuevo.sort(function(){ return Math.random()-0.5; }); try{ localStorage.setItem('mazo_'+nivel, JSON.stringify(nuevo)); }catch(e){} if(el('banco')) el('banco').textContent='¡Vuelta completada! Mazo nuevo de 50 barajado 🔄';
+  } else { try{ localStorage.setItem('mazo_'+nivel, JSON.stringify(m)); }catch(e){} }
+  if(el('contador')) el('contador').textContent='Ejercicio '+hechos+' / 50 de este nivel - sin repetir';
+  if(el('barra')) el('barra').style.width=(hechos/50*100)+'%';
   return id;
 }
-function cambiarNivel(){ nivelActual=document.getElementById('nivel').value; siguienteSeguro(); }
+function cambiarNivel(){ nivelActual=el('nivel').value; siguienteSeguro(); }
 function generarConjuntoArr(){ var base=[1,2,3,4,5,6,7,8,9,10,11,12]; base.sort(function(){ return Math.random()-0.5; }); return base.slice(0,3+Math.floor(Math.random()*4)).sort(function(a,b){ return a-b; }); }
 function arrToStr(a){ return "{"+a.join(", ")+"}"; }
 function intersect(a,b){ return a.filter(function(x){ return b.indexOf(x)!==-1; }); }
 function unionArr(a,b){ var u=a.slice(); b.forEach(function(x){ if(u.indexOf(x)===-1) u.push(x); }); return u.sort(function(x,y){ return x-y; }); }
 function diffArr(a,b){ return a.filter(function(x){ return b.indexOf(x)===-1; }); }
 function opsNumericas(c){ var seen={}; seen[c]=true; var arr=[c]; while(arr.length<4){ var f=Math.round((c+(Math.random()-0.5)*0.4)*1000)/1000; if(f>=0&&f<=1&&!seen[f]){ seen[f]=true; arr.push(f); } } return arr; }
-function siguienteSeguro(){ try{ siguiente(); }catch(err){ document.getElementById('pregunta').textContent='Error: '+err.message; document.getElementById('opciones').innerHTML='<button class="opt" onclick="siguienteSeguro()">Reintentar 🔄</button>'; } }
-
+function siguienteSeguro(){ try{ siguiente(); }catch(err){ if(el('pregunta')) el('pregunta').textContent='Error: '+err.message+' - Dale SIGUIENTE de nuevo'; if(el('opciones')) el('opciones').innerHTML='<button class="opt" onclick="siguienteSeguro()">Reintentar 🔄</button>'; } }
 var ctxBinom=[
   {txt:"Lanzas {n} monedas. ¿Probabilidad de que salgan exactamente {k} águilas?",p:0.5},
   {txt:"Lanzas {n} dados. ¿Probabilidad de que salgan exactamente {k} seises?",p:1/6},
@@ -171,24 +152,18 @@ var recPoisson=["En promedio llegan 4 clientes por hora. ¿Qué distribución us
 var recBinom=["Lanzas una moneda 10 veces. ¿Qué distribución es?","Lanzas 8 dados. ¿Qué distribución es para contar seises?","Revisas 5 focos, 10% defectuosos. ¿Qué distribución es?","Examen de 12 preguntas, adivinas. ¿Qué distribución es?","Eliges 7 personas, 60% prefiere en línea. ¿Qué distribución es?","Vacuna 90% efectiva en 9 personas. ¿Qué distribución es?","Vendedor 30% cierra, visita 10 clientes. ¿Qué distribución es?","Revisas 6 piezas, 20% defectuosas. ¿Qué distribución es?","Probabilidad de lluvia 0.4 en 5 días. ¿Qué distribución es?","Revisas 4 baterías, 80% duran más de un año. ¿Qué distribución es?"];
 var recGeom=["Lanzas un dado hasta que salga 6 por primera vez. ¿Qué distribución es?","Lanzas una moneda hasta que salga águila por primera vez. ¿Qué distribución es?","Disparas hasta dar en el blanco por primera vez. ¿Qué distribución es?","Juegas hasta ganar por primera vez. ¿Qué distribución es?","Buscas un libro hasta encontrarlo por primera vez. ¿Qué distribución es?","Llamas hasta que te contesten por primera vez. ¿Qué distribución es?","Compras boletos hasta ganar por primera vez. ¿Qué distribución es?","Lanzas un dado hasta que salga 1 por primera vez. ¿Qué distribución es?","Revisas piezas hasta encontrar una defectuosa por primera vez. ¿Qué distribución es?","Intentas encender hasta que prenda por primera vez. ¿Qué distribución es?"];
 var recHiper=["De 10 focos, 3 defectuosos, sacas 4 SIN reemplazo. ¿Qué distribución es?","De 20 cartas, 5 ases, sacas 3 SIN reemplazo. ¿Qué distribución es?","De 15 alumnos, 6 mujeres, eliges 4 SIN reemplazo. ¿Qué distribución es?","De 12 bolas, 4 rojas, sacas 3 SIN reemplazo. ¿Qué distribución es?","De 30 piezas, 5 defectuosas, sacas 6 SIN reemplazo. ¿Qué distribución es?","De 50 productos, 10 dañados, sacas 5 SIN reemplazo. ¿Qué distribución es?","De 8 galletas, 2 con chispas, tomas 3 SIN reemplazo. ¿Qué distribución es?","De 40 personas, 10 fuman, eliges 8 SIN reemplazo. ¿Qué distribución es?","De 25 libros, 7 nuevos, tomas 4 SIN reemplazo. ¿Qué distribución es?","De 18 tornillos, 3 oxidados, tomas 5 SIN reemplazo. ¿Qué distribución es?"];
-var funcs35=[
-  {f:"2x",ok:true},{f:"x",ok:false},{f:"-2x + 2",ok:true},{f:"-x",ok:false},
-  {f:"3x²",ok:true},{f:"1",ok:true},{f:"2",ok:false},{f:"x + 1",ok:false},
-  {f:"4x³",ok:true},{f:"-x + 1",ok:false}
-];
-
+var funcs35=[{f:"2x",ok:true},{f:"x",ok:false},{f:"-2x + 2",ok:true},{f:"-x",ok:false},{f:"3x²",ok:true},{f:"1",ok:true},{f:"2",ok:false},{f:"x + 1",ok:false},{f:"4x³",ok:true},{f:"-x + 1",ok:false}];
 function siguiente(){
-  document.getElementById('msg').textContent='';
-  document.getElementById('ayudaBox').style.display='none';
-  var btnP=document.getElementById('btnPista'); btnP.textContent='💡 VER PISTA'; btnP.disabled=false;
+  if(el('msg')) el('msg').textContent='';
+  if(el('ayudaBox')) el('ayudaBox').style.display='none';
+  var btnP=el('btnPista'); if(btnP){ btnP.textContent='💡 VER PISTA'; btnP.disabled=false; }
   var pregunta, ayuda, correcta, tema, ops=[];
   esMaestro=(nivelActual==='maestro');
   var nivelEfectivo=nivelActual;
   if(esMaestro){ var pool=['conjuntos','discreta','continua','nivel25','literales','nivel35','reales_discretos','reales_continuos']; nivelEfectivo=pool[Math.floor(Math.random()*pool.length)]; }
   var esExamen=(nivelEfectivo==='nivel25'||nivelEfectivo==='nivel35');
-  var id=sacarId(nivelEfectivo); // 0..49, SIN REPETIR
-  var variante=id%5, ctxIdx=Math.floor(id/5)%10; // 10 contextos x 5 variantes = 50 únicos
-
+  var id=sacarId(nivelEfectivo);
+  var variante=id%5, ctxIdx=Math.floor(id/5)%10;
   if(nivelEfectivo==='conjuntos'){
     tema='NIVEL 0 - CONJUNTOS';
     var U=[1,2,3,4,5,6,7,8,9,10,11,12], A=generarConjuntoArr(), B=generarConjuntoArr(), tipo=id%5;
@@ -212,16 +187,12 @@ function siguiente(){
     }else if(id<20){ pregunta='📝 '+recBinom[id-10]; ayuda='Pista: Fíjate en la frase clave.'; correcta="Binomial"; ops=["Binomial","Poisson","Geométrica","Uniforme"];
     }else if(id<30){ pregunta='📝 '+recGeom[id-20]; ayuda='Pista: Fíjate en la frase clave.'; correcta="Geométrica"; ops=["Geométrica","Binomial","Poisson","Normal"];
     }else if(id<40){ pregunta='📝 '+recHiper[id-30]; ayuda='Pista: Fíjate en la frase clave.'; correcta="Hipergeométrica"; ops=["Hipergeométrica","Binomial","Poisson","Geométrica"];
-    }else{ var variantes=[
-        {p:[0.2,0.3,0.5],ok:"Sí, es válida"},{p:[0.4,0.4,0.4],ok:"No, suma ≠ 1"},{p:[0.5,0.6,-0.1],ok:"No, hay negativa"},
-        {p:[0.1,0.2,0.7],ok:"Sí, es válida"},{p:[0.3,0.3,0.3],ok:"No, suma ≠ 1"},{p:[0.6,0.5,-0.2],ok:"No, hay negativa"},
-        {p:[0.25,0.25,0.5],ok:"Sí, es válida"},{p:[0.8,0.1,0.1],ok:"Sí, es válida"},{p:[0.5,0.5,0.5],ok:"No, suma ≠ 1"},
-        {p:[0.9,0.2,-0.1],ok:"No, hay negativa"}
-      ]; var v=variantes[id-40]; pregunta='📝 ¿Esta función es una pmf válida? p(0)='+v.p[0]+', p(1)='+v.p[1]+', p(2)='+v.p[2]+'.'; ayuda='Pista: 1) p(x) ≥ 0\n2) Σ p(x) = 1'; correcta=v.ok; ops=["Sí, es válida","No, suma ≠ 1","No, hay negativa","No, le falta un valor"]; }
+    }else{ var variantes=[{p:[0.2,0.3,0.5],ok:"Sí, es válida"},{p:[0.4,0.4,0.4],ok:"No, suma ≠ 1"},{p:[0.5,0.6,-0.1],ok:"No, hay negativa"},{p:[0.1,0.2,0.7],ok:"Sí, es válida"},{p:[0.3,0.3,0.3],ok:"No, suma ≠ 1"},{p:[0.6,0.5,-0.2],ok:"No, hay negativa"},{p:[0.25,0.25,0.5],ok:"Sí, es válida"},{p:[0.8,0.1,0.1],ok:"Sí, es válida"},{p:[0.5,0.5,0.5],ok:"No, suma ≠ 1"},{p:[0.9,0.2,-0.1],ok:"No, hay negativa"}]; var v=variantes[id-40]; pregunta='📝 ¿Esta función es una pmf válida? p(0)='+v.p[0]+', p(1)='+v.p[1]+', p(2)='+v.p[2]+'.'; ayuda='Pista: 1) p(x) ≥ 0\n2) Σ p(x) = 1'; correcta=v.ok; ops=["Sí, es válida","No, suma ≠ 1","No, hay negativa","No, le falta un valor"]; }
   }else if(nivelEfectivo==='literales'){
     tema='NIVEL 3 - CON LITERALES';
     var letras=[["a","b","c"],["p","q","r"],["x","y","z"],["m","n","k"],["a","c","d"],["b","c","e"],["p","r","s"],["n","m","p"],["a","b","d"],["x","y","w"]]; var L=letras[ctxIdx];
-    var tl=id%5;
-    var ayudaLit='Pista: Fórmulas\nP(A ∪ B) = P(A) + P(B) - P(A ∩ B)\nP(Aᶜ) = 1 - P(A)\nP(A - B) = P(A) - P(A ∩ B)\nP(A | B) = P(A ∩ B) / P(B)';
+    var tl=id%5; var ayudaLit='Pista: Fórmulas\nP(A ∪ B) = P(A) + P(B) - P(A ∩ B)\nP(Aᶜ) = 1 - P(A)\nP(A - B) = P(A) - P(A ∩ B)\nP(A | B) = P(A ∩ B) / P(B)';
     if(tl===0){ pregunta='Si P(A) = '+L[0]+', P(B) = '+L[1]+' y P(A ∩ B) = '+L[2]+'. ¿Cuánto es P(A ∪ B)?'; ayuda=ayudaLit; correcta=L[0]+" + "+L[1]+" - "+L[2]; ops=[correcta, L[0]+" + "+L[1]+" + "+L[2], L[0]+" - "+L[1]+" + "+L[2], L[0]+" * "+L[1]];
-    }else if(tl===1){ pregunta='Si P(A) = '+L[0]+'. ¿Cuánto es P(Aᶜ)?'; ayuda=ayudaLit; cor
+    }else if(tl===1){ pregunta='Si P(A) = '+L[0]+'. ¿Cuánto es P(Aᶜ)?'; ayuda=ayudaLit; correcta="1 - "+L[0]; ops=[correcta, "1 + "+L[0], L[0]+" - 1", L[0]];
+    }else if(tl===2){ pregunta='Si |A| = '+L[0]+', |B| = '+L[1]+' y |A ∩ B| = '+L[2]+'. ¿Cuánto es |A ∪ B|?'; ayuda='Pista: |A ∪ B| = |A| + |B| - |A ∩ B|'; correcta=L[0]+" + "+L[1]+" - "+L[2]; ops=[correcta, L[0]+" + "+L[1]+" + "+L[2], L[0]+" - "+L[1]+" + "+L[2], L[0]+" * "+L[1]];
+    }else if(tl===3){ pregunta='Si P(A) = '+L[0]+' y P(A ∩ B) = '+L[2]+'. ¿Cuánto es P(A - B)?'; ayuda=ayudaLit; correcta
