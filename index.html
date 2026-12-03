@@ -137,6 +137,5 @@ function siguiente(){
  resp=C; opts=mez(O); el('pregunta').innerHTML=P; el('ayuda').innerHTML=A; el('tema').textContent=T;
  var h=''; for(var i=0;i<opts.length;i++){h+='<button class="opt" onclick="responderIdx('+i+',this)">'+opts[i]+'</button>';} el('opciones').innerHTML=h; render();
 }
-function responderIdx(i,b){var v=opts[i]; if(v===resp){el('msg').innerHTML='<span class="good">¡Correcto! +10 XP</span>'; xp+=10; racha++; b.style.background='#d7ffb8';} else {el('msg').innerHTML='<span class="bad">Mal, era '+resp+'</span>'; racha=0; b.style.background='#ffdfe0';} guardar();}
-guardar(); siguienteSeguro();
+function responderIdx(i,b){var v=opts[i]; if(v===resp){el('msg').innerHTML='<span class="good">¡Correcto! +10 XP</span>'; xp+=10; racha++; b.style.background='#d7ffb8';} else {el('msg').innerHTML='<span class="bad">Mal, era '+resp+'</span>'; racha=0; b.style.background='#ffdfe0';} guardar(); render();}
 </script></body></html>
