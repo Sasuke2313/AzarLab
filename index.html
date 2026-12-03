@@ -16,8 +16,10 @@
   .card{background:white;margin-top:16px;padding:20px;border-radius:20px;box-shadow:0 4px 16px #0001}
   .tag{background:#ddf4ff;color:#1cb0f6;font-weight:800;padding:4px 10px;border-radius:99px;font-size:12px;display:inline-block}
   .tag.maestro{background:#ffe8a3;color:#b8860b}
+  .tag.examen{background:#ffdfe0;color:#c00}
   h2{font-size:19px;line-height:1.4}
-  .formula{background:#f7f7f7;padding:10px;border-radius:12px;font-size:13px;color:#555;margin:10px 0;white-space:pre-wrap}
+  .formula{background:#fff8dc;padding:10px;border-radius:12px;font-size:13px;color:#555;margin:10px 0;white-space:pre-wrap;border:1px dashed #e6c200}
+  .btnPista{width:100%;padding:10px;background:#fff;color:#b8860b;border:2px dashed #ffcc00;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;margin:6px 0}
   .opt{width:100%;padding:14px;margin:8px 0;border:2px solid #e5e5e5;border-radius:14px;background:white;font-size:16px;font-weight:700;cursor:pointer;text-align:left}
   .opt:hover{border-color:#1cb0f6;background:#ddf4ff}
   .btn{width:100%;padding:16px;background:#58cc02;color:white;border:none;border-radius:14px;font-size:17px;font-weight:900;cursor:pointer;margin-top:10px;box-shadow:0 4px 0 #46a302}
@@ -44,7 +46,8 @@
 <div class="card">
   <span class="tag" id="tema">NIVEL 0 - CONJUNTOS</span>
   <h2 id="pregunta">Cargando...</h2>
-  <div class="formula" id="ayuda"></div>
+  <button class="btnPista" id="btnPista" onclick="mostrarPista()">💡 VER PISTA</button>
+  <div id="ayudaBox" style="display:none"><div class="formula" id="ayuda"></div></div>
   <div id="opciones"></div>
   <div id="msg"></div>
   <button class="btn" onclick="siguiente()">SIGUIENTE ➜</button>
@@ -54,7 +57,9 @@
   <option value="conjuntos">Nivel 0: Teoría de Conjuntos</option>
   <option value="discreta">Nivel 1: Variables Discretas (Binomial / Poisson)</option>
   <option value="continua">Nivel 2: Variables Continuas (Uniforme)</option>
+  <option value="nivel25">Nivel 2.5: Reconocer Distribuciones + Condiciones Discretas 📝 EXAMEN</option>
   <option value="literales">Nivel 3: Con Literales (a, b, c, n, m)</option>
+  <option value="nivel35">Nivel 3.5: Condiciones Continuas f(x) ≥ 0 y ∫ = 1 📝 EXAMEN</option>
   <option value="reales_discretos">Nivel 4: Casos Reales Discretos 🏭🏥</option>
   <option value="reales_continuos">Nivel 5: Casos Reales Continuos 🚌⏱️</option>
   <option value="maestro">👑 Nivel Maestro: De todo un poco</option>
@@ -80,7 +85,11 @@ function comb(n,k){ return fact(n)/(fact(k)*fact(n-k)); }
 function binom(n,k,p){ return comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); }
 function poisson(lam,k){ return Math.exp(-lam)*Math.pow(lam,k)/fact(k); }
 function mezclar(a){ return a.sort(()=>Math.random()-0.5); }
-
+function mostrarPista(){
+  document.getElementById('ayudaBox').style.display='block';
+  document.getElementById('btnPista').textContent='💡 PISTA: Solo fórmula, tú calcula';
+  document.getElementById('btnPista').disabled=true;
+}
 let respuestaCorrecta = 0;
 let opcionesActual = [];
 let nivelActual = 'conjuntos';
@@ -102,184 +111,89 @@ function opsNumericas(correcta){
 
 function siguiente(){
   document.getElementById('msg').textContent='';
+  document.getElementById('ayudaBox').style.display='none';
+  let btnP = document.getElementById('btnPista');
+  btnP.textContent='💡 VER PISTA'; btnP.disabled=false;
   let pregunta, ayuda, correcta, tema, ops = [];
   esMaestro = (nivelActual === 'maestro');
   let nivelEfectivo = nivelActual;
   if(esMaestro){
-    let pool = ['conjuntos','discreta','continua','literales','reales_discretos','reales_continuos'];
+    let pool = ['conjuntos','discreta','continua','nivel25','literales','nivel35','reales_discretos','reales_continuos'];
     nivelEfectivo = pool[Math.floor(Math.random()*pool.length)];
   }
+  let esExamen = (nivelEfectivo==='nivel25' || nivelEfectivo==='nivel35');
 
   if(nivelEfectivo==='conjuntos'){
     let U = new Set([1,2,3,4,5,6,7,8]);
-    let A = generarConjunto();
-    let B = generarConjunto();
+    let A = generarConjunto(); let B = generarConjunto();
     let tipo = Math.floor(Math.random()*5);
-    if(tipo===0){
-      let union = new Set([...A, ...B]);
-      pregunta = `Si A = ${setToStr(A)} y B = ${setToStr(B)}. ¿Cuántos elementos tiene A ∪ B?`;
-      ayuda = `Unión = juntar todo sin repetir.\nA ∪ B = ${setToStr(union)}\n|A ∪ B| = ${union.size}`;
-      correcta = union.size; tema = 'NIVEL 0 - UNIÓN';
-    } else if(tipo===1){
-      let inter = new Set([...A].filter(x=>B.has(x)));
-      pregunta = `Si A = ${setToStr(A)} y B = ${setToStr(B)}. ¿Cuántos elementos tiene A ∩ B?`;
-      ayuda = `Intersección = solo lo que está en AMBOS.\nA ∩ B = ${setToStr(inter)}\n|A ∩ B| = ${inter.size}`;
-      correcta = inter.size; tema = 'NIVEL 0 - INTERSECCIÓN';
-    } else if(tipo===2){
-      let dif = new Set([...A].filter(x=>!B.has(x)));
-      pregunta = `Si A = ${setToStr(A)} y B = ${setToStr(B)}. ¿Cuántos elementos tiene A - B?`;
-      ayuda = `Diferencia A - B = lo que está en A pero NO en B.\nA - B = ${setToStr(dif)}\n|A - B| = ${dif.size}`;
-      correcta = dif.size; tema = 'NIVEL 0 - DIFERENCIA';
-    } else if(tipo===3){
-      let comp = new Set([...U].filter(x=>!A.has(x)));
-      pregunta = `Universo U = {1,2,3,4,5,6,7,8} y A = ${setToStr(A)}. ¿Cuántos elementos tiene el complemento Aᶜ?`;
-      ayuda = `Complemento = todo lo de U que NO está en A.\nAᶜ = ${setToStr(comp)}\n|Aᶜ| = ${comp.size}`;
-      correcta = comp.size; tema = 'NIVEL 0 - COMPLEMENTO';
-    } else {
-      let inter = new Set([...A].filter(x=>B.has(x)));
-      let unionSize = A.size + B.size - inter.size;
-      pregunta = `Si |A| = ${A.size}, |B| = ${B.size} y |A ∩ B| = ${inter.size}. ¿Cuánto es |A ∪ B|?`;
-      ayuda = `Fórmula clave: |A ∪ B| = |A| + |B| - |A ∩ B|\n= ${A.size} + ${B.size} - ${inter.size} = ${unionSize}`;
-      correcta = unionSize; tema = 'NIVEL 0 - FÓRMULA DE UNIÓN';
-    }
-    let s = new Set([correcta]);
-    while(s.size < 4){ let f = correcta + Math.floor(Math.random()*5)-2; if(f<0) f=correcta+1; if(f>=0) s.add(f); }
-    ops = [...s];
+    if(tipo===0){ pregunta = `Si A = ${setToStr(A)} y B = ${setToStr(B)}. ¿Cuántos elementos tiene A ∪ B?`; ayuda = `Pista: Unión = juntar todo sin repetir.`; correcta = new Set([...A, ...B]).size; tema = 'NIVEL 0 - UNIÓN';
+    } else if(tipo===1){ pregunta = `Si A = ${setToStr(A)} y B = ${setToStr(B)}. ¿Cuántos elementos tiene A ∩ B?`; ayuda = `Pista: Intersección = solo lo que está en AMBOS.`; correcta = new Set([...A].filter(x=>B.has(x))).size; tema = 'NIVEL 0 - INTERSECCIÓN';
+    } else if(tipo===2){ pregunta = `Si A = ${setToStr(A)} y B = ${setToStr(B)}. ¿Cuántos elementos tiene A - B?`; ayuda = `Pista: A - B = lo que está en A pero NO en B.`; correcta = new Set([...A].filter(x=>!B.has(x))).size; tema = 'NIVEL 0 - DIFERENCIA';
+    } else if(tipo===3){ pregunta = `Universo U = {1,2,3,4,5,6,7,8} y A = ${setToStr(A)}. ¿Cuántos elementos tiene el complemento Aᶜ?`; ayuda = `Pista: Complemento = todo lo de U que NO está en A.`; correcta = new Set([...U].filter(x=>!A.has(x))).size; tema = 'NIVEL 0 - COMPLEMENTO';
+    } else { let inter = new Set([...A].filter(x=>B.has(x))); let unionSize = A.size + B.size - inter.size; pregunta = `Si |A| = ${A.size}, |B| = ${B.size} y |A ∩ B| = ${inter.size}. ¿Cuánto es |A ∪ B|?`; ayuda = `Pista: Fórmula: |A ∪ B| = |A| + |B| - |A ∩ B|`; correcta = unionSize; tema = 'NIVEL 0 - FÓRMULA DE UNIÓN'; }
+    let s = new Set([correcta]); while(s.size < 4){ let f = correcta + Math.floor(Math.random()*5)-2; if(f<0) f=correcta+1; if(f>=0) s.add(f); } ops = [...s];
 
   } else if(nivelEfectivo==='discreta'){
-    if(Math.random()<0.5){
-      const n = 5 + Math.floor(Math.random()*5);
-      const k = 1 + Math.floor(Math.random()*3);
-      correcta = Math.round(binom(n,k,0.5)*1000)/1000;
-      pregunta = `Tiras una moneda justa ${n} veces. ¿Probabilidad de que salga exactamente ${k} veces águila?`;
-      ayuda = `Binomial: P(X=${k}) = C(${n},${k}) * 0.5^${k} * 0.5^${n-k}`;
-      tema = 'NIVEL 1 - BINOMIAL';
-    } else {
-      const lam = 2 + Math.floor(Math.random()*3);
-      const k = Math.floor(Math.random()*4);
-      correcta = Math.round(poisson(lam,k)*1000)/1000;
-      pregunta = `En una tienda llegan en promedio ${lam} clientes por hora. ¿Probabilidad de que lleguen exactamente ${k} en una hora?`;
-      ayuda = `Poisson: P(X=${k}) = e^-${lam} * ${lam}^${k} / ${k}!`;
-      tema = 'NIVEL 1 - POISSON';
-    }
+    if(Math.random()<0.5){ const n = 5 + Math.floor(Math.random()*5); const k = 1 + Math.floor(Math.random()*3); correcta = Math.round(binom(n,k,0.5)*1000)/1000; pregunta = `Tiras una moneda justa ${n} veces. ¿Probabilidad de que salga exactamente ${k} veces águila?`; ayuda = `Pista: Binomial\nP(X=k) = C(n,k) * p^k * (1-p)^(n-k)`; tema = 'NIVEL 1 - BINOMIAL';
+    } else { const lam = 2 + Math.floor(Math.random()*3); const k = Math.floor(Math.random()*4); correcta = Math.round(poisson(lam,k)*1000)/1000; pregunta = `En una tienda llegan en promedio ${lam} clientes por hora. ¿Probabilidad de que lleguen exactamente ${k} en una hora?`; ayuda = `Pista: Poisson\nP(X=k) = e^-λ * λ^k / k!`; tema = 'NIVEL 1 - POISSON'; }
     ops = opsNumericas(correcta);
 
   } else if(nivelEfectivo==='continua'){
-    const a = 0, b = 10 + Math.floor(Math.random()*10);
-    const x1 = 2 + Math.floor(Math.random()*3);
-    const x2 = x1 + 2 + Math.floor(Math.random()*3);
-    correcta = Math.round(((x2-x1)/(b-a))*1000)/1000;
-    pregunta = `X ~ Uniforme(${a}, ${b}). ¿Cuál es P(${x1} < X < ${x2})?`;
-    ayuda = `Uniforme: P = (${x2}-${x1})/(${b}-${a})`;
-    tema = 'NIVEL 2 - UNIFORME CONTINUA';
-    ops = opsNumericas(correcta);
+    const a = 0, b = 10 + Math.floor(Math.random()*10); const x1 = 2 + Math.floor(Math.random()*3); const x2 = x1 + 2 + Math.floor(Math.random()*3);
+    correcta = Math.round(((x2-x1)/(b-a))*1000)/1000; pregunta = `X ~ Uniforme(${a}, ${b}). ¿Cuál es P(${x1} < X < ${x2})?`; ayuda = `Pista: Uniforme\nP = (x2 - x1) / (b - a)`; tema = 'NIVEL 2 - UNIFORME CONTINUA'; ops = opsNumericas(correcta);
+
+  } else if(nivelEfectivo==='nivel25'){
+    let tipo = Math.floor(Math.random()*7);
+    if(tipo===0){ pregunta = `📝 En promedio llegan 4 clientes por hora a una tienda. ¿Qué distribución usas para calcular la probabilidad de que lleguen exactamente 2 en una hora?`; ayuda = `Pista: Fíjate en las palabras clave.\n"En promedio ... por hora" / "por día" ¿qué distribución es?`; correcta = "Poisson"; tema = 'NIVEL 2.5 - RECONOCER: POISSON'; ops = ["Poisson", "Binomial", "Geométrica", "Hipergeométrica"];
+    } else if(tipo===1){ pregunta = `📝 Lanzas una moneda 10 veces. ¿Probabilidad de que salgan exactamente 3 águilas? ¿Qué distribución es?`; ayuda = `Pista: Fíjate en las palabras clave.\n"n veces, exactamente k éxitos" ¿qué distribución es?`; correcta = "Binomial"; tema = 'NIVEL 2.5 - RECONOCER: BINOMIAL'; ops = ["Binomial", "Poisson", "Geométrica", "Uniforme"];
+    } else if(tipo===2){ pregunta = `📝 Lanzas un dado hasta que salga un 6 por primera vez. ¿Probabilidad de que salga en el 4to lanzamiento? ¿Qué distribución es?`; ayuda = `Pista: Fíjate en las palabras clave.\n"Hasta que salga por primera vez" ¿qué distribución es?`; correcta = "Geométrica"; tema = 'NIVEL 2.5 - RECONOCER: GEOMÉTRICA'; ops = ["Geométrica", "Binomial", "Poisson", "Normal"];
+    } else if(tipo===3){ pregunta = `📝 De una caja con 10 focos, 3 defectuosos, sacas 4 SIN reemplazo. ¿Probabilidad de sacar 2 defectuosos? ¿Qué distribución es?`; ayuda = `Pista: Fíjate en las palabras clave.\n"Sin reemplazo / sin devolver" ¿qué distribución es?`; correcta = "Hipergeométrica"; tema = 'NIVEL 2.5 - RECONOCER: HIPERGEOMÉTRICA'; ops = ["Hipergeométrica", "Binomial", "Poisson", "Geométrica"];
+    } else if(tipo===4){ pregunta = `📝 ¿Esta función es una pmf válida? p(0)=0.2, p(1)=0.3, p(2)=0.5. Checa las 2 condiciones.`; ayuda = `Pista: Condiciones discretas\n1) p(x) ≥ 0\n2) Σ p(x) = 1\nCheca las 2, tú.`; correcta = "Sí, es válida"; tema = 'NIVEL 2.5 - ¿ES PMF VÁLIDA?'; ops = ["Sí, es válida", "No, suma ≠ 1", "No, hay negativa", "No, le falta un valor"];
+    } else if(tipo===5){ pregunta = `📝 ¿Esta función es una pmf válida? p(0)=0.4, p(1)=0.4, p(2)=0.4.`; ayuda = `Pista: Condiciones discretas\n1) p(x) ≥ 0\n2) Σ p(x) = 1\nSuma tú y checa.`; correcta = "No, suma ≠ 1"; tema = 'NIVEL 2.5 - ¿ES PMF VÁLIDA?'; ops = ["No, suma ≠ 1", "Sí, es válida", "No, hay negativa", "Sí, porque son iguales"];
+    } else { pregunta = `📝 ¿Esta función es una pmf válida? p(0)=0.5, p(1)=0.6, p(2)=-0.1.`; ayuda = `Pista: Condiciones discretas\n1) p(x) ≥ 0\n2) Σ p(x) = 1\nRevisa si alguna es negativa.`; correcta = "No, hay negativa"; tema = 'NIVEL 2.5 - ¿ES PMF VÁLIDA?'; ops = ["No, hay negativa", "Sí, es válida", "No, suma ≠ 1", "Sí, si la suma es 1"]; }
 
   } else if(nivelEfectivo==='literales'){
     let tipo = Math.floor(Math.random()*5);
-    if(tipo===0){
-      pregunta = `Si P(A) = a, P(B) = b y P(A ∩ B) = c. ¿Cuánto es P(A ∪ B)?`;
-      ayuda = `P(A ∪ B) = P(A) + P(B) - P(A ∩ B) = a + b - c`;
-      correcta = "a + b - c"; tema = 'NIVEL 3 - UNIÓN CON LITERALES';
-      ops = ["a + b - c", "a + b + c", "a - b + c", "a * b"];
-    } else if(tipo===1){
-      pregunta = `Si P(A) = p. ¿Cuánto es P(Aᶜ)?`;
-      ayuda = `P(Aᶜ) = 1 - P(A) = 1 - p`;
-      correcta = "1 - p"; tema = 'NIVEL 3 - COMPLEMENTO LITERAL';
-      ops = ["1 - p", "1 + p", "p - 1", "p"];
-    } else if(tipo===2){
-      pregunta = `Si |A| = n, |B| = m y |A ∩ B| = k. ¿Cuánto es |A ∪ B|?`;
-      ayuda = `|A ∪ B| = |A| + |B| - |A ∩ B| = n + m - k`;
-      correcta = "n + m - k"; tema = 'NIVEL 3 - CARDINALIDAD LITERAL';
-      ops = ["n + m - k", "n + m + k", "n - m + k", "n * m"];
-    } else if(tipo===3){
-      pregunta = `Si P(A) = a y P(A ∩ B) = c. ¿Cuánto es P(A - B)?`;
-      ayuda = `P(A - B) = P(A) - P(A ∩ B) = a - c`;
-      correcta = "a - c"; tema = 'NIVEL 3 - DIFERENCIA LITERAL';
-      ops = ["a - c", "a + c", "c - a", "a * c"];
-    } else {
-      pregunta = `Si P(A ∩ B) = c y P(B) = b. ¿Cuánto es P(A | B)?`;
-      ayuda = `P(A | B) = P(A ∩ B) / P(B) = c / b`;
-      correcta = "c / b"; tema = 'NIVEL 3 - CONDICIONAL LITERAL';
-      ops = ["c / b", "b / c", "b - c", "b + c"];
-    }
+    if(tipo===0){ pregunta = `Si P(A) = a, P(B) = b y P(A ∩ B) = c. ¿Cuánto es P(A ∪ B)?`; ayuda = `Pista: Fórmula de la unión\nP(A ∪ B) = P(A) + P(B) - P(A ∩ B)`; correcta = "a + b - c"; tema = 'NIVEL 3 - UNIÓN CON LITERALES'; ops = ["a + b - c", "a + b + c", "a - b + c", "a * b"];
+    } else if(tipo===1){ pregunta = `Si P(A) = p. ¿Cuánto es P(Aᶜ)?`; ayuda = `Pista: Fórmula del complemento\nP(Aᶜ) = 1 - P(A)`; correcta = "1 - p"; tema = 'NIVEL 3 - COMPLEMENTO LITERAL'; ops = ["1 - p", "1 + p", "p - 1", "p"];
+    } else if(tipo===2){ pregunta = `Si |A| = n, |B| = m y |A ∩ B| = k. ¿Cuánto es |A ∪ B|?`; ayuda = `Pista: Fórmula de cardinalidad\n|A ∪ B| = |A| + |B| - |A ∩ B|`; correcta = "n + m - k"; tema = 'NIVEL 3 - CARDINALIDAD LITERAL'; ops = ["n + m - k", "n + m + k", "n - m + k", "n * m"];
+    } else if(tipo===3){ pregunta = `Si P(A) = a y P(A ∩ B) = c. ¿Cuánto es P(A - B)?`; ayuda = `Pista: Fórmula de diferencia\nP(A - B) = P(A) - P(A ∩ B)`; correcta = "a - c"; tema = 'NIVEL 3 - DIFERENCIA LITERAL'; ops = ["a - c", "a + c", "c - a", "a * c"];
+    } else { pregunta = `Si P(A ∩ B) = c y P(B) = b. ¿Cuánto es P(A | B)?`; ayuda = `Pista: Fórmula condicional\nP(A | B) = P(A ∩ B) / P(B)`; correcta = "c / b"; tema = 'NIVEL 3 - CONDICIONAL LITERAL'; ops = ["c / b", "b / c", "b - c", "b + c"]; }
+
+  } else if(nivelEfectivo==='nivel35'){
+    let tipo = Math.floor(Math.random()*6);
+    if(tipo===0){ pregunta = `📝 ¿f(x) = 2x para 0 ≤ x ≤ 1 es una densidad válida? Checa las 2 condiciones.`; ayuda = `Pista: Las 2 condiciones continuas\n1) f(x) ≥ 0\n2) ∫ f(x) dx = 1\nTú checa las 2, no te digo el resultado.`; correcta = "Sí, es válida"; tema = 'NIVEL 3.5 - ¿ES DENSIDAD VÁLIDA?'; ops = ["Sí, es válida", "No, falla no negatividad", "No, integra ≠ 1", "No, le falta el 0"];
+    } else if(tipo===1){ pregunta = `📝 ¿f(x) = x para 0 ≤ x ≤ 1 es una densidad válida?`; ayuda = `Pista: Las 2 condiciones continuas\n1) f(x) ≥ 0\n2) ∫ f(x) dx = 1\nCalcula la integral tú.`; correcta = "No, integra ≠ 1"; tema = 'NIVEL 3.5 - ¿ES DENSIDAD VÁLIDA?'; ops = ["No, integra ≠ 1", "Sí, es válida", "No, falla no negatividad", "Sí, porque es positiva"];
+    } else if(tipo===2){ pregunta = `📝 ¿f(x) = -2x + 2 para 0 ≤ x ≤ 1 es una densidad válida?`; ayuda = `Pista: Las 2 condiciones continuas\n1) f(x) ≥ 0\n2) ∫ f(x) dx = 1\nRevisa si alguna vez se hace negativa.`; correcta = "Sí, es válida"; tema = 'NIVEL 3.5 - ¿ES DENSIDAD VÁLIDA?'; ops = ["Sí, es válida", "No, integra ≠ 1", "No, falla no negatividad", "No, porque tiene -"];
+    } else if(tipo===3){ pregunta = `📝 ¿f(x) = -x para 0 ≤ x ≤ 1 puede ser una densidad?`; ayuda = `Pista: Las 2 condiciones continuas\n1) f(x) ≥ 0\n2) ∫ f(x) dx = 1\n¿f(x) es siempre ≥ 0 aquí?`; correcta = "No, falla no negatividad"; tema = 'NIVEL 3.5 - ¿ES DENSIDAD VÁLIDA?'; ops = ["No, falla no negatividad", "Sí, es válida", "No, integra ≠ 1", "Sí, si la haces positiva"];
+    } else if(tipo===4){ pregunta = `📝 ¿Cuáles son las 2 condiciones para que f(x) sea una función de densidad válida?`; ayuda = `Pista: Piensa en no negatividad y en el área total bajo la curva.`; correcta = "f(x) ≥ 0 y ∫ f(x) = 1"; tema = 'NIVEL 3.5 - LAS 2 CONDICIONES'; ops = ["f(x) ≥ 0 y ∫ f(x) = 1", "f(x) ≤ 0 y ∫ f(x) = 0", "f(x) ≥ 1 y ∫ f(x) = 0", "f(x) = 0 y ∫ f(x) = 1"];
+    } else { pregunta = `📝 Si f(x) = k*x para 0 ≤ x ≤ 1 y debe ser densidad válida, ¿cuánto vale k?`; ayuda = `Pista: Usa la condición ∫ f(x) dx = 1\n∫₀¹ k*x dx = ? Despeja k.`; correcta = "k = 2"; tema = 'NIVEL 3.5 - HALLAR k'; ops = ["k = 2", "k = 1", "k = 0.5", "k = 4"]; }
 
   } else if(nivelEfectivo==='reales_discretos'){
     let tipo = Math.floor(Math.random()*6);
-    if(tipo===0){
-      correcta = Math.round(binom(5,2,0.1)*1000)/1000;
-      pregunta = `🏭 En una fábrica el 10% de los focos sale defectuoso. Si revisas 5 focos, ¿probabilidad de que exactamente 2 salgan defectuosos?`;
-      ayuda = `Binomial real: n=5, k=2, p=0.10\nP = C(5,2) * 0.1² * 0.9³ = ${correcta}`;
-      tema = 'NIVEL 4 - FÁBRICA / BINOMIAL';
-    } else if(tipo===1){
-      correcta = Math.round(poisson(3,2)*1000)/1000;
-      pregunta = `🏥 En urgencias llegan en promedio 3 pacientes por hora. ¿Probabilidad de que en la próxima hora lleguen exactamente 2?`;
-      ayuda = `Poisson real: λ=3, k=2\nP = e^-3 * 3² / 2! = ${correcta}`;
-      tema = 'NIVEL 4 - HOSPITAL / POISSON';
-    } else if(tipo===2){
-      correcta = Math.round(binom(3,2,0.6)*1000)/1000;
-      pregunta = `📊 El 60% de los estudiantes prefiere clases en línea. Si eliges 3 al azar, ¿probabilidad de que exactamente 2 la prefieran?`;
-      ayuda = `Binomial real: n=3, k=2, p=0.60\nP = C(3,2) * 0.6² * 0.4¹ = ${correcta}`;
-      tema = 'NIVEL 4 - ENCUESTA / BINOMIAL';
-    } else if(tipo===3){
-      correcta = Math.round((2/6)*1000)/1000;
-      pregunta = `🎲 Lanzas un dado normal. ¿Probabilidad de que salga un número mayor que 4? (o sea 5 o 6)`;
-      ayuda = `Casos favorables = 2 (5,6) / Casos totales = 6\nP = 2/6 = ${correcta}`;
-      tema = 'NIVEL 4 - DADO / CLÁSICA';
-    } else if(tipo===4){
-      correcta = Math.round(binom(4,1,0.5)*1000)/1000;
-      pregunta = `🪙 Lanzas 4 monedas. ¿Probabilidad de que salga exactamente 1 águila?`;
-      ayuda = `Binomial real: n=4, k=1, p=0.5\nP = C(4,1) * 0.5¹ * 0.5³ = ${correcta}`;
-      tema = 'NIVEL 4 - MONEDAS / BINOMIAL';
-    } else {
-      correcta = Math.round(poisson(2,0)*1000)/1000;
-      pregunta = `📦 En una tienda llegan en promedio 2 quejas por día. ¿Probabilidad de que hoy no llegue ninguna queja?`;
-      ayuda = `Poisson real: λ=2, k=0\nP = e^-2 * 2⁰ / 0! = ${correcta}`;
-      tema = 'NIVEL 4 - QUEJAS / POISSON';
-    }
+    if(tipo===0){ correcta = Math.round(binom(5,2,0.1)*1000)/1000; pregunta = `🏭 En una fábrica el 10% de los focos sale defectuoso. Si revisas 5 focos, ¿probabilidad de que exactamente 2 salgan defectuosos?`; ayuda = `Pista: Binomial\nP = C(n,k) * p^k * (1-p)^(n-k)`; tema = 'NIVEL 4 - FÁBRICA / BINOMIAL';
+    } else if(tipo===1){ correcta = Math.round(poisson(3,2)*1000)/1000; pregunta = `🏥 En urgencias llegan en promedio 3 pacientes por hora. ¿Probabilidad de que en la próxima hora lleguen exactamente 2?`; ayuda = `Pista: Poisson\nP = e^-λ * λ^k / k!`; tema = 'NIVEL 4 - HOSPITAL / POISSON';
+    } else if(tipo===2){ correcta = Math.round(binom(3,2,0.6)*1000)/1000; pregunta = `📊 El 60% de los estudiantes prefiere clases en línea. Si eliges 3 al azar, ¿probabilidad de que exactamente 2 la prefieran?`; ayuda = `Pista: Binomial\nP = C(n,k) * p^k * (1-p)^(n-k)`; tema = 'NIVEL 4 - ENCUESTA / BINOMIAL';
+    } else if(tipo===3){ correcta = Math.round((2/6)*1000)/1000; pregunta = `🎲 Lanzas un dado normal. ¿Probabilidad de que salga un número mayor que 4? (o sea 5 o 6)`; ayuda = `Pista: Clásica\nP = favorables / totales`; tema = 'NIVEL 4 - DADO / CLÁSICA';
+    } else if(tipo===4){ correcta = Math.round(binom(4,1,0.5)*1000)/1000; pregunta = `🪙 Lanzas 4 monedas. ¿Probabilidad de que salga exactamente 1 águila?`; ayuda = `Pista: Binomial\nP = C(n,k) * p^k * (1-p)^(n-k)`; tema = 'NIVEL 4 - MONEDAS / BINOMIAL';
+    } else { correcta = Math.round(poisson(2,0)*1000)/1000; pregunta = `📦 En una tienda llegan en promedio 2 quejas por día. ¿Probabilidad de que hoy no llegue ninguna queja?`; ayuda = `Pista: Poisson\nP = e^-λ * λ^k / k!`; tema = 'NIVEL 4 - QUEJAS / POISSON'; }
     ops = opsNumericas(correcta);
 
   } else if(nivelEfectivo==='reales_continuos'){
     let tipo = Math.floor(Math.random()*6);
-    if(tipo===0){
-      correcta = Math.round((5/15)*1000)/1000;
-      pregunta = `🚌 El camión pasa cada 15 minutos, llegas en un momento al azar. ¿Probabilidad de que esperes entre 5 y 10 minutos?`;
-      ayuda = `Uniforme(0,15): P(5 < X < 10) = (10-5)/15 = 5/15 = ${correcta}`;
-      tema = 'NIVEL 5 - CAMIÓN / UNIFORME';
-    } else if(tipo===1){
-      correcta = Math.round((4/10)*1000)/1000;
-      pregunta = `📞 Una llamada dura entre 0 y 10 minutos, al azar. ¿Probabilidad de que dure entre 3 y 7 minutos?`;
-      ayuda = `Uniforme(0,10): P(3 < X < 7) = (7-3)/10 = 4/10 = ${correcta}`;
-      tema = 'NIVEL 5 - LLAMADA / UNIFORME';
-    } else if(tipo===2){
-      correcta = Math.round((30/60)*1000)/1000;
-      pregunta = `🚦 Llegas a un semáforo que está en verde entre 0 y 60 segundos al azar. ¿Probabilidad de que te toque entre 10 y 40 segundos de espera?`;
-      ayuda = `Uniforme(0,60): P(10 < X < 40) = (40-10)/60 = 30/60 = ${correcta}`;
-      tema = 'NIVEL 5 - SEMÁFORO / UNIFORME';
-    } else if(tipo===3){
-      correcta = 0.68;
-      pregunta = `📏 La estatura de los alumnos es Normal con media 170 cm y desviación 10 cm. ¿Probabilidad de que un alumno mida entre 160 y 180 cm? (entre -1σ y +1σ)`;
-      ayuda = `Regla 68-95-99: Entre -1σ y +1σ está el 68%\nP = 0.68`;
-      tema = 'NIVEL 5 - ESTATURA / NORMAL';
-    } else if(tipo===4){
-      correcta = Math.round((5/20)*1000)/1000;
-      pregunta = `🚕 El taxi tarda entre 0 y 20 minutos en llegar. ¿Probabilidad de que tarde entre 5 y 10 minutos?`;
-      ayuda = `Uniforme(0,20): P(5 < X < 10) = (10-5)/20 = 5/20 = ${correcta}`;
-      tema = 'NIVEL 5 - TAXI / UNIFORME';
-    } else {
-      correcta = 0.95;
-      pregunta = `🧪 Un proceso es Normal con media 100 y desviación 5. ¿Probabilidad de que un valor caiga entre 90 y 110? (entre -2σ y +2σ)`;
-      ayuda = `Regla 68-95-99: Entre -2σ y +2σ está el 95%\nP = 0.95`;
-      tema = 'NIVEL 5 - PROCESO / NORMAL';
-    }
+    if(tipo===0){ correcta = Math.round((5/15)*1000)/1000; pregunta = `🚌 El camión pasa cada 15 minutos, llegas en un momento al azar. ¿Probabilidad de que esperes entre 5 y 10 minutos?`; ayuda = `Pista: Uniforme\nP = (x2 - x1) / (b - a)`; tema = 'NIVEL 5 - CAMIÓN / UNIFORME';
+    } else if(tipo===1){ correcta = Math.round((4/10)*1000)/1000; pregunta = `📞 Una llamada dura entre 0 y 10 minutos, al azar. ¿Probabilidad de que dure entre 3 y 7 minutos?`; ayuda = `Pista: Uniforme\nP = (x2 - x1) / (b - a)`; tema = 'NIVEL 5 - LLAMADA / UNIFORME';
+    } else if(tipo===2){ correcta = Math.round((30/60)*1000)/1000; pregunta = `🚦 Llegas a un semáforo que está en verde entre 0 y 60 segundos al azar. ¿Probabilidad de que te toque entre 10 y 40 segundos de espera?`; ayuda = `Pista: Uniforme\nP = (x2 - x1) / (b - a)`; tema = 'NIVEL 5 - SEMÁFORO / UNIFORME';
+    } else if(tipo===3){ correcta = 0.68; pregunta = `📏 La estatura es Normal media 170 cm, desviación 10 cm. ¿Probabilidad de que un alumno mida entre 160 y 180 cm? (-1σ a +1σ)`; ayuda = `Pista: Regla 68-95-99\n¿Cuántos σ son 160 y 180?`; tema = 'NIVEL 5 - ESTATURA / NORMAL';
+    } else if(tipo===4){ correcta = Math.round((5/20)*1000)/1000; pregunta = `🚕 El taxi tarda entre 0 y 20 minutos en llegar. ¿Probabilidad de que tarde entre 5 y 10 minutos?`; ayuda = `Pista: Uniforme\nP = (x2 - x1) / (b - a)`; tema = 'NIVEL 5 - TAXI / UNIFORME';
+    } else { correcta = 0.95; pregunta = `🧪 Un proceso es Normal media 100, desviación 5. ¿Probabilidad de que un valor caiga entre 90 y 110? (-2σ a +2σ)`; ayuda = `Pista: Regla 68-95-99\n¿Cuántos σ son 90 y 110?`; tema = 'NIVEL 5 - PROCESO / NORMAL'; }
     ops = opsNumericas(correcta);
   }
 
-  if(esMaestro){
-    tema = '👑 MAESTRO - ' + tema;
-    document.getElementById('tema').className = 'tag maestro';
-  } else {
-    document.getElementById('tema').className = 'tag';
-  }
+  if(esMaestro){ tema = '👑 MAESTRO - ' + tema; document.getElementById('tema').className = 'tag maestro';
+  } else if(esExamen){ document.getElementById('tema').className = 'tag examen';
+  } else { document.getElementById('tema').className = 'tag'; }
 
   respuestaCorrecta = correcta;
   opcionesActual = mezclar(ops);
@@ -288,20 +202,8 @@ function siguiente(){
   document.getElementById('tema').textContent = tema;
   document.getElementById('opciones').innerHTML = opcionesActual.map((v,i)=>`<button class="opt" onclick="responderIdx(${i}, this)">${v}</button>`).join('');
 }
-
 function responderIdx(i, btn){
   let valor = opcionesActual[i];
   if(valor === respuestaCorrecta){
     let puntos = esMaestro ? 20 : 10;
-    document.getElementById('msg').innerHTML = `<span class="good">¡Correcto! +${puntos} XP 🎉</span>`;
-    xp += puntos; racha++; btn.style.background='#d7ffb8'; btn.style.borderColor='#58cc02';
-  } else {
-    document.getElementById('msg').innerHTML = `<span class="bad">Mal 😢 Era ${respuestaCorrecta}. Sin penalización, sigue intentando.</span>`;
-    racha = 0; btn.style.background='#ffdfe0'; btn.style.borderColor='#ff4b4b';
-  }
-  guardar();
-}
-guardar(); siguiente();
-</script>
-</body>
-</html>
+    document.getElementById('msg').innerHTML = `<span class="good">¡Correcto! +${puntos} XP
