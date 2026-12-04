@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Probaventura - Aprende Probabilidad Jugando | Simulador Montecarlo, Binomial, Poisson</title>
-<meta name="description" content="Probaventura: practica probabilidad jugando con 600 ejercicios sin repetir. Binomial, Poisson, Geometrica, Hipergeometrica, Binomial Negativa, Variables Aleatorias, Marginales y Acumuladas.">
-<meta property="og:title" content="Probaventura - Aprende Probabilidad Jugando"><meta property="og:description" content="600 ejercicios de probabilidad sin repetir. Binomial, Poisson, Marginales, Acumuladas. Gratis."><meta property="og:type" content="website">
+<meta name="description" content="Probaventura: practica probabilidad jugando con 650 ejercicios sin repetir. Binomial, Poisson, Geometrica, Hipergeometrica, Binomial Negativa, Variables Aleatorias, Marginales y Acumuladas, Bayes y Probabilidad Total.">
+<meta property="og:title" content="Probaventura - Aprende Probabilidad Jugando"><meta property="og:description" content="650 ejercicios de probabilidad sin repetir. Binomial, Poisson, Marginales, Acumuladas, Bayes. Gratis."><meta property="og:type" content="website">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
@@ -33,20 +33,20 @@ select{width:100%;padding:12px;border-radius:12px;border:2px solid #e5e5e5;font-
 <div id="ayudaBox" style="display:none"><div class="formula" id="ayuda"></div></div>
 <div id="opciones"></div><div id="msg"></div>
 <button class="btn" id="btnSiguiente" onclick="intentarSiguiente()" disabled>SIGUIENTE ➜ 🔒</button>
-<div class="banco" id="banco">Banco: 50 sin repetir</div><div class="bar"><div id="barra"></div></div>
+<div class="banco" id="banco">Banco: 100 sin repetir en Nivel 0</div><div class="bar"><div id="barra"></div></div>
 <div class="banco" id="contador">Ejercicio 1 / 50</div>
 <div class="banco" id="fallidasInfo" style="color:#ff4b4b">❌ Fallidas pendientes: 0</div>
-<button class="btnReset" onclick="resetear()">🔄 RESETEAR MAZO - Volver a hacer los 50</button></div>
+<button class="btnReset" onclick="resetear()">🔄 RESETEAR MAZO - Volver a hacer los 100 / 50</button></div>
 <select id="nivel" onchange="cambiarNivel()">
-<option value="conjuntos">Nivel 0: Conjuntos (50)</option><option value="discreta">Nivel 1: Discretas (50)</option>
+<option value="conjuntos">Nivel 0: Conjuntos + Bayes + Total (100)</option><option value="discreta">Nivel 1: Discretas (50)</option>
 <option value="continua">Nivel 2: Continuas (50)</option><option value="nivel25">Nivel 2.5: Reconocer + Bin Neg (50)</option>
 <option value="nivel35">Nivel 3.5: Continuas + C (50)</option>
 <option value="reales_discretos">Nivel 4: Reales Discretos (50)</option><option value="reales_continuos">Nivel 5: Reales Continuos (50)</option>
 <option value="va_discreta">Nivel 6: VA Discretas (50)</option><option value="va_continua">Nivel 7: VA Continuas (50)</option>
 <option value="marginales">Nivel 8: Marginales (50)</option><option value="acumuladas">Nivel 9: Acumuladas (50)</option>
-<option value="maestro">👑 Maestro: 600 - TODOS</option></select>
-<div class="seo"><b>¿Qué es Probaventura?</b><br>Probaventura es una plataforma educativa gratuita para aprender probabilidad jugando. Practica distribuciones Binomial, Poisson, Geométrica, Hipergeométrica y Binomial Negativa, variables aleatorias discretas y continuas, funciones marginales y funciones acumuladas, con 600 ejercicios sin repetir. Ideal para estudiantes que preparan su examen de probabilidad.</div>
-<div class="footer"><b>Hecho por Christian Lagunes</b><p style="color:#1cb0f6;font-weight:800">v28 - 600 + LaTeX + Reset + C + Literales + Stop + Repaso</p></div>
+<option value="maestro">👑 Maestro: 650 - TODOS</option></select>
+<div class="seo"><b>¿Qué es Probaventura?</b><br>Probaventura es una plataforma educativa gratuita para aprender probabilidad jugando. Practica distribuciones Binomial, Poisson, Geométrica, Hipergeométrica y Binomial Negativa, variables aleatorias discretas y continuas, funciones marginales y funciones acumuladas, Teorema de Bayes y Probabilidad Total, con 650 ejercicios sin repetir. Ideal para estudiantes que preparan su examen de probabilidad.</div>
+<div class="footer"><b>Hecho por Christian Lagunes</b><p style="color:#1cb0f6;font-weight:800">v29 - 650 + Bayes 25 + Total 25 + Stop + Repaso</p></div>
 <script>
 window.onerror=function(m){var p=document.getElementById('pregunta'); if(p) p.textContent='Error: '+m;};
 var xp=0,racha=0; try{xp=parseInt(localStorage.getItem('xp'))||0;racha=parseInt(localStorage.getItem('racha'))||0;}catch(e){}
@@ -59,20 +59,13 @@ function render(){try{if(window.renderMathInElement){renderMathInElement(documen
 function mostrarPista(){el('ayudaBox').style.display='block';var b=el('btnPista');b.textContent='💡 PISTA: Solo formula';b.disabled=true; render();}
 var resp=0,opts=[],nivelActual='conjuntos',esMaestro=false;
 var respondido=false, idActual=-1, nivelRealActual='conjuntos', yaContoFallo=false;
-function getMazo(n){try{var m=JSON.parse(localStorage.getItem('mazo_'+n)); if(m&&m.length) return m;}catch(e){} var a=[]; for(var i=0;i<50;i++) a.push(i); return mez(a);}
-function actualizarFallidas(){var total=0; var niveles=['conjuntos','discreta','continua','nivel25','nivel35','reales_discretos','reales_continuos','va_discreta','va_continua','marginales','acumuladas']; for(var i=0;i<niveles.length;i++){try{var m=JSON.parse(localStorage.getItem('mazo_'+niveles[i])); if(m) { /* mazo incluye pendientes */ }}catch(e){}} try{var f=JSON.parse(localStorage.getItem('fallidas_count'))||0; total=f;}catch(e){} el('fallidasInfo').textContent='❌ Fallidas pendientes en este nivel: '+ (window.fallidasEsteNivel||0); }
-function sacarId(n){var m=getMazo(n); var id=m.pop(); var h=50-m.length; if(m.length===0){var a=[]; for(var i=0;i<50;i++) a.push(i); try{localStorage.setItem('mazo_'+n,JSON.stringify(mez(a)));}catch(e){} el('banco').textContent='Vuelta completada! Mazo nuevo';} else {try{localStorage.setItem('mazo_'+n,JSON.stringify(m));}catch(e){}} el('contador').textContent='Ejercicio '+h+' / 50 - sin repetir'; el('barra').style.width=(h*2)+'%'; return id;}
+function tamano(n){return n==='conjuntos'?100:50;}
+function getMazo(n){try{var m=JSON.parse(localStorage.getItem('mazo_'+n)); if(m&&m.length) return m;}catch(e){} var a=[]; var T=tamano(n); for(var i=0;i<T;i++) a.push(i); return mez(a);}
+function sacarId(n){var T=tamano(n); var m=getMazo(n); var id=m.pop(); var h=T-m.length; if(m.length===0){var a=[]; for(var i=0;i<T;i++) a.push(i); try{localStorage.setItem('mazo_'+n,JSON.stringify(mez(a)));}catch(e){} el('banco').textContent='Vuelta completada! Mazo nuevo';} else {try{localStorage.setItem('mazo_'+n,JSON.stringify(m));}catch(e){}} el('contador').textContent='Ejercicio '+h+' / '+T+' - sin repetir'; el('barra').style.width=(h*(100/T))+'%'; return id;}
 function cambiarNivel(){nivelActual=el('nivel').value; window.fallidasEsteNivel=0; siguienteSeguro();}
 function num(c){var s={}; s[c]=true; var a=[c]; while(a.length<4){var f=Math.round((c+(Math.random()-0.5)*0.4)*1000)/1000; if(f>=0&&f<=1&&!s[f]){s[f]=true;a.push(f);}} return a;}
 function numG(c){var a=[c]; var ds=[0.3,-0.3,0.5,-0.5,0.2,-0.2]; for(var i=0;i<ds.length&&a.length<4;i++){var f=Math.round((c+ds[i])*100)/100; if(f>=0&&a.indexOf(f)===-1) a.push(f);} while(a.length<4) a.push(Math.round((c+1)*100)/100); return a;}
-function intentarSiguiente(){
-  if(!respondido){
-    el('msg').innerHTML='<span class="bad">⚠️ Primero responde, güey. No te puedes saltar la pregunta.</span>';
-    var b=el('btnSiguiente'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-    return;
-  }
-  siguiente();
-}
+function intentarSiguiente(){ if(!respondido){ el('msg').innerHTML='<span class="bad">⚠️ Primero responde, güey. No te puedes saltar la pregunta.</span>'; var b=el('btnSiguiente'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; } siguiente(); }
 function siguienteSeguro(){try{siguiente();}catch(e){el('pregunta').textContent='Error: '+e.message; el('opciones').innerHTML='<button class="opt" onclick="siguienteSeguro()">Reintentar</button>';}}
 function siguiente(){
  respondido=false; yaContoFallo=false;
@@ -82,9 +75,65 @@ function siguiente(){
  if(esMaestro){var pool=['conjuntos','discreta','continua','nivel25','nivel35','reales_discretos','reales_continuos','va_discreta','va_continua','marginales','acumuladas']; N=pool[Math.floor(Math.random()*pool.length)];}
  var id=sacarId(N); idActual=id; nivelRealActual=N;
  var v=id%5, cx=Math.floor(id/5)%10, tipo=id%5;
- var esLiteral = id>=40;
+ var esLiteral = (N!=='conjuntos' && id>=40) || (N==='conjuntos' && id>=40 && id<50);
  var L=[['a','b','c'],['p','q','r'],['x','y','z'],['m','n','k'],['a','c','d'],['b','c','e'],['p','r','s'],['n','m','p'],['a','b','d'],['x','y','w']][cx];
- if(esLiteral){
+ // ===== NIVEL 0 ESPECIAL 50-99: BAYES 25 + TOTAL 25 =====
+ if(N==='conjuntos' && id>=50){
+   if(id<75){
+     // BAYES 25 con numeros: 5 plantillas x 5 variantes
+     var bi=id-50, plantilla=bi%5, vari=Math.floor(bi/5);
+     // parametros: [P(A), P(B|A), P(B|A^c)]
+     var params=[
+       [[0.01,0.99,0.05],[0.02,0.95,0.04],[0.05,0.98,0.10],[0.10,0.90,0.08],[0.03,0.97,0.06]],
+       [[0.60,0.03,0.01],[0.40,0.02,0.05],[0.70,0.04,0.02],[0.50,0.01,0.03],[0.30,0.05,0.02]],
+       [[0.20,0.90,0.10],[0.30,0.85,0.15],[0.10,0.95,0.05],[0.40,0.80,0.20],[0.25,0.92,0.08]],
+       [[0.50,0.80,0.30],[0.40,0.70,0.20],[0.60,0.90,0.40],[0.30,0.60,0.10],[0.70,0.85,0.35]],
+       [[0.30,0.95,0.20],[0.20,0.90,0.10],[0.50,0.85,0.25],[0.40,0.92,0.15],[0.10,0.98,0.05]]
+     ][plantilla][vari];
+     var pA=params[0], pBA=params[1], pBAc=params[2];
+     var pB=pBA*pA + pBAc*(1-pA);
+     var pAB=Math.round((pBA*pA/pB)*1000)/1000;
+     var pBc=Math.round(pB*1000)/1000;
+     if(plantilla===0){ T='NIVEL 0 - BAYES [ENFERMEDAD]'; P='El $'+Math.round(pA*100)+'%$ tiene la enfermedad. La prueba da positivo en el $'+Math.round(pBA*100)+'%$ si estás enfermo y en el $'+Math.round(pBAc*100)+'%$ si estás sano. Si te sale positivo, ¿$P(\\text{enfermo}|\\text{positivo})$?'; A='Pista: Primero $P(+) = P(+|E)P(E)+P(+|E^c)P(E^c) = '+pBc+'. Luego Bayes: $P(E|+) = P(+|E)P(E)/P(+)$'; }
+     else if(plantilla===1){ T='NIVEL 0 - BAYES [FÁBRICA]'; P='La máquina A hace el $'+Math.round(pA*100)+'%$ y la B el resto. A produce $'+Math.round(pBA*100)+'%$ defectuosos, B $'+Math.round(pBAc*100)+'%$. Si sale defectuoso, ¿$P(\\text{es de A}|\\text{defectuoso})$?'; A='Pista: $P(D) = '+pBc+'. Bayes: $P(A|D) = P(D|A)P(A)/P(D)$'; }
+     else if(plantilla===2){ T='NIVEL 0 - BAYES [SPAM]'; P='El $'+Math.round(pA*100)+'%$ de correos es spam. Si es spam, $'+Math.round(pBA*100)+'%$ tiene la palabra OFERTA, si no es spam solo $'+Math.round(pBAc*100)+'%$. Si tiene OFERTA, ¿$P(\\text{spam}|\\text{OFERTA})$?'; A='Pista: $P(\\text{OFERTA}) = '+pBc+'. Bayes: $P(S|O) = P(O|S)P(S)/P(O)$'; }
+     else if(plantilla===3){ T='NIVEL 0 - BAYES [URNA]'; P='Urna A tiene $P(\\text{roja}|A)='+pBA+'$, Urna B $P(\\text{roja}|B)='+pBAc+'$. Eliges A con prob $'+pA+'$. Sacas roja. ¿$P(A|\\text{roja})$?'; A='Pista: $P(\\text{roja}) = '+pBc+'. Bayes: $P(A|R) = P(R|A)P(A)/P(R)$'; }
+     else { T='NIVEL 0 - BAYES [EXAMEN]'; P='El $'+Math.round(pA*100)+'%$ estudió. Si estudió, $'+Math.round(pBA*100)+'%$ aprueba, si no estudió solo $'+Math.round(pBAc*100)+'%$. Si aprobó, ¿$P(\\text{estudió}|\\text{aprobó})$?'; A='Pista: $P(\\text{aprueba}) = '+pBc+'. Bayes: $P(E|A) = P(A|E)P(E)/P(A)$'; }
+     C=pAB; O=num(C);
+   } else if(id<90){
+     // TOTAL 25 con numeros: 15 numericos + 10 mixtos, aqui 15 numericos
+     var ti=id-75, tpl=ti%5, tv=Math.floor(ti/5);
+     var tparams=[
+       [[0.3,0.8,0.2],[0.5,0.6,0.4],[0.2,0.9,0.1],[0.7,0.5,0.3],[0.4,0.7,0.2]],
+       [[0.6,0.03,0.01],[0.4,0.02,0.05],[0.7,0.04,0.02],[0.5,0.01,0.03],[0.3,0.05,0.02]],
+       [[0.2,0.9,0.1],[0.3,0.8,0.2],[0.1,0.95,0.05],[0.4,0.7,0.3],[0.25,0.85,0.15]]
+     ][tpl%3][tv%5];
+     // usamos tpl para elegir historia, tparams para numeros
+     var qA=tparams[0], qBA=tparams[1], qBAc=tparams[2];
+     var qB=Math.round((qBA*qA + qBAc*(1-qA))*1000)/1000;
+     if(tpl===0){ T='NIVEL 0 - PROB TOTAL [TOTAL]'; P='El $'+Math.round(qA*100)+'%$ estudió. Si estudió, $'+Math.round(qBA*100)+'%$ aprueba, si no estudió $'+Math.round(qBAc*100)+'%$. ¿$P(\\text{aprueba})$ total?'; A='Pista: $P(A) = P(A|E)P(E) + P(A|E^c)P(E^c)$'; }
+     else if(tpl===1){ T='NIVEL 0 - PROB TOTAL [TOTAL]'; P='Máquina A hace $'+Math.round(qA*100)+'%$, B el resto. A defectuosos $'+Math.round(qBA*100)+'%$, B $'+Math.round(qBAc*100)+'%$. ¿$P(\\text{defectuoso})$ total?'; A='Pista: $P(D) = P(D|A)P(A) + P(D|B)P(B)$'; }
+     else if(tpl===2){ T='NIVEL 0 - PROB TOTAL [TOTAL]'; P='$P(A)='+qA+'$, $P(B|A)='+qBA+'$, $P(B|A^c)='+qBAc+'$. ¿$P(B)$?'; A='Pista: $P(B) = P(B|A)P(A) + P(B|A^c)P(A^c)$'; }
+     else if(tpl===3){ T='NIVEL 0 - PROB TOTAL [TOTAL]'; P='Urna A con prob $'+qA+'$ da roja $'+qBA+'$, Urna B da roja $'+qBAc+'$. ¿$P(\\text{roja})$ total?'; A='Pista: $P(R) = P(R|A)P(A) + P(R|B)P(B)$'; }
+     else { T='NIVEL 0 - PROB TOTAL [TOTAL]'; P='$P(E)='+qA+'$. Si llueve, $P(\\text{tráfico}|lluvia)='+qBA+'$, si no llueve $'+qBAc+'$. ¿$P(\\text{tráfico})$?'; A='Pista: $P(T) = P(T|L)P(L) + P(T|L^c)P(L^c)$'; }
+     C=qB; O=num(C);
+   } else {
+     // TOTAL + BAYES LITERALES 10
+     var li=id-90;
+     T='NIVEL 0 - BAYES / TOTAL [LITERAL]';
+     if(li===0){P='Si $P(A)='+L[0]+',\\ P(B|A)='+L[1]+',\\ P(B|A^c)='+L[2]+'$. ¿$P(B)$?'; C='$'+L[1]+' \\cdot '+L[0]+' + '+L[2]+' \\cdot (1 - '+L[0]+')$'; O=[C,'$'+L[1]+' \\cdot '+L[0]+'$','$'+L[1]+' + '+L[2]+'$','$'+L[2]+' \\cdot '+L[0]+'$'];}
+     else if(li===1){P='¿Fórmula de Bayes $P(A|B)$?'; C='$\\frac{P(B|A) \\cdot P(A)}{P(B)}$'; O=[C,'$P(B|A) \\cdot P(A)$','$\\frac{P(A)}{P(B)}$','$P(A) + P(B)$'];}
+     else if(li===2){P='¿Fórmula de Probabilidad Total $P(B)$?'; C='$P(B|A)P(A) + P(B|A^c)P(A^c)$'; O=[C,'$P(B|A)P(A)$','$P(B|A) + P(B|A^c)$','$P(A) + P(B)$'];}
+     else if(li===3){P='Si $P(B|A)='+L[1]+',\\ P(A)='+L[0]+',\\ P(B)='+L[2]+'$. ¿$P(A|B)$?'; C='$'+L[1]+' \\cdot '+L[0]+' / '+L[2]+'$'; O=[C,'$'+L[1]+' \\cdot '+L[0]+'$','$'+L[2]+' / '+L[1]+'$','$'+L[0]+' / '+L[2]+'$'];}
+     else if(li===4){P='Si $P(A)='+L[0]+'$. ¿$P(A^c)$ para usar en Total?'; C='$1 - '+L[0]+'$'; O=[C,'$1 + '+L[0]+'$','$'+L[0]+'$','$'+L[0]+' - 1$'];}
+     else if(li===5){P='En Bayes, ¿qué es $P(B)$ en el denominador?'; C='Probabilidad Total'; O=['Probabilidad Total','Condicional','Marginal','Conjunta'];}
+     else if(li===6){P='Si $P(B|A)='+L[1]+',\\ P(A)='+L[0]+'$. ¿numerador de Bayes $P(A|B)$?'; C='$'+L[1]+' \\cdot '+L[0]+'$'; O=[C,'$'+L[1]+' + '+L[0]+'$','$'+L[1]+' / '+L[0]+'$','$'+L[1]+' - '+L[0]+'$'];}
+     else if(li===7){P='Si hay 3 particiones $A_1, A_2, A_3$ con probs $a,b,c$. ¿$P(B)$?'; C='$P(B|A_1)a + P(B|A_2)b + P(B|A_3)c$'; O=[C,'$P(B|A_1)a$','$a+b+c$','$P(B|A_1) + P(B|A_2)$'];}
+     else if(li===8){P='Si $P(A|B)='+L[0]+',\\ P(B)='+L[1]+'$. ¿$P(A \\cap B)$?'; C='$'+L[0]+' \\cdot '+L[1]+'$'; O=[C,'$'+L[0]+' + '+L[1]+'$','$'+L[0]+' / '+L[1]+'$','$'+L[0]+' - '+L[1]+'$'];}
+     else{P='¿Cuándo usas Bayes?'; C='Cuando te dan $P(B|A)$ y te piden $P(A|B)$'; O=['Cuando te dan $P(B|A)$ y te piden $P(A|B)$','Cuando son independientes','Cuando $P(A)=P(B)$','Cuando no hay condicional'];}
+     A='Pista: Bayes = voltear la condicional. Total = sumar por casos.';
+   }
+ } else if(esLiteral){
    var lit = id-40;
    if(N==='conjuntos'){T='NIVEL 0 - CONJUNTOS [LITERAL]';
      if(lit===0){P='Si $P(A)='+L[0]+',\\ P(B)='+L[1]+',\\ P(A \\cap B)='+L[2]+'$. ¿$P(A \\cup B)$?'; C='$'+L[0]+' + '+L[1]+' - '+L[2]+'$'; O=[C,'$'+L[0]+' + '+L[1]+' + '+L[2]+'$','$'+L[0]+' - '+L[1]+'$','$'+L[0]+' \\cdot '+L[1]+'$'];}
@@ -257,30 +306,15 @@ function siguiente(){
 }
 function responderIdx(i,b){
   if(respondido) return;
-  var v=opts[i];
-  respondido=true;
+  var v=opts[i]; respondido=true;
   var btn=el('btnSiguiente'); btn.disabled=false; btn.textContent='SIGUIENTE ➜';
   var all=document.querySelectorAll('.opt'); for(var k=0;k<all.length;k++){all[k].disabled=true; all[k].style.opacity='0.7';}
-  if(v===resp){
-    el('msg').innerHTML='<span class="good">¡Correcto! +10 XP</span>'; xp+=10; racha++; b.style.background='#d7ffb8'; b.style.opacity='1';
-    if(window.fallidasEsteNivel>0) window.fallidasEsteNivel--;
-  } else {
-    el('msg').innerHTML='<span class="bad">Mal, era '+resp+' ⏪ Esta se va al final para que la repases</span>'; racha=0; b.style.background='#ffdfe0'; b.style.opacity='1';
-    // METERLA AL FINAL DEL POOL: la ponemos al inicio del mazo, como el mazo se saca con pop() desde el final, queda al final de la cola
-    if(!yaContoFallo){
-      yaContoFallo=true;
-      try{
-        var m=getMazo(nivelRealActual);
-        // Si el mazo ya se vació y se regeneró, no duplicar infinito: solo si no está ya
-        if(m.indexOf(idActual)===-1){ m.unshift(idActual); try{localStorage.setItem('mazo_'+nivelRealActual,JSON.stringify(m));}catch(e){} }
-        window.fallidasEsteNivel=(window.fallidasEsteNivel||0)+1;
-      }catch(e){}
-    }
-  }
+  if(v===resp){ el('msg').innerHTML='<span class="good">¡Correcto! +10 XP</span>'; xp+=10; racha++; b.style.background='#d7ffb8'; b.style.opacity='1'; if(window.fallidasEsteNivel>0) window.fallidasEsteNivel--; }
+  else { el('msg').innerHTML='<span class="bad">Mal, era '+resp+' ⏪ Esta se va al final para que la repases</span>'; racha=0; b.style.background='#ffdfe0'; b.style.opacity='1'; if(!yaContoFallo){ yaContoFallo=true; try{ var m=getMazo(nivelRealActual); if(m.indexOf(idActual)===-1){ m.unshift(idActual); try{localStorage.setItem('mazo_'+nivelRealActual,JSON.stringify(m));}catch(e){} } window.fallidasEsteNivel=(window.fallidasEsteNivel||0)+1; }catch(e){} } }
   el('fallidasInfo').textContent='❌ Fallidas pendientes en este nivel: '+(window.fallidasEsteNivel||0);
   guardar(); render();
 }
-function resetear(){var niveles=['conjuntos','discreta','continua','nivel25','nivel35','reales_discretos','reales_continuos','va_discreta','va_continua','marginales','acumuladas']; for(var i=0;i<niveles.length;i++){try{localStorage.removeItem('mazo_'+niveles[i]);}catch(e){}} window.fallidasEsteNivel=0; el('fallidasInfo').textContent='❌ Fallidas pendientes en este nivel: 0'; el('banco').textContent='Mazo reseteado - otra vez 50 sin repetir'; el('barra').style.width='0%'; siguienteSeguro();}
+function resetear(){var niveles=['conjuntos','discreta','continua','nivel25','nivel35','reales_discretos','reales_continuos','va_discreta','va_continua','marginales','acumuladas']; for(var i=0;i<niveles.length;i++){try{localStorage.removeItem('mazo_'+niveles[i]);}catch(e){}} window.fallidasEsteNivel=0; el('fallidasInfo').textContent='❌ Fallidas pendientes en este nivel: 0'; el('banco').textContent='Mazo reseteado - otra vez 100 / 50 sin repetir'; el('barra').style.width='0%'; siguienteSeguro();}
 window.fallidasEsteNivel=0;
 guardar(); siguienteSeguro();
 </script></body></html>
