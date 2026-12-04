@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Probaventura v37 - 751 COMPLETO OPTIMIZADO</title>
-<meta name="description" content="Probaventura: 751 ejercicios sin repetir. Binomial, Poisson, Bayes, Total, VA, Marginales, Acumuladas, Tarea 2.">
+<title>Probaventura v38 - 751 Nivel 0 = 151</title>
+<meta name="description" content="Probaventura: 751 ejercicios sin repetir. Binomial, Poisson, Bayes, Total, VA, Marginales, Acumuladas, Tarea 2 en Nivel 0.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
@@ -33,20 +33,19 @@ select{width:100%;padding:12px;border-radius:12px;border:2px solid #e5e5e5;font-
 <div id="ayudaBox" style="display:none"><div class="formula" id="ayuda"></div></div>
 <div id="opciones"></div><div id="msg"></div>
 <button class="btn" id="btnSiguiente" onclick="intentarSiguiente()" disabled>SIGUIENTE ➜ 🔒</button>
-<div class="banco" id="banco">Banco: Tarea 2=30, Nivel 0=121, otros=60, sin repetir</div><div class="bar"><div id="barra"></div></div>
+<div class="banco" id="banco">Banco: Nivel 0 = 151 (Conjuntos + Bayes + Total + Contra + Libro + Tarea 2), otros = 60, sin repetir</div><div class="bar"><div id="barra"></div></div>
 <div class="banco" id="contador">Ejercicio 1 / 60</div><div class="banco" id="fallidasInfo" style="color:#ff4b4b">❌ Fallidas pendientes: 0</div>
 <button class="btnReset" onclick="resetear()">🔄 RESETEAR MAZO - Empezar de nuevo sin repetir</button></div>
 <select id="nivel" onchange="cambiarNivel()">
-<option value="tarea2">⭐ NUEVO - Nivel 0: Tarea 2 Probabilidad I (30) - Del PDF</option>
-<option value="conjuntos">Nivel 0: Conjuntos + Bayes + Total + Contraejemplo + Libro (121)</option><option value="discreta">Nivel 1: Discretas + Contraejemplo (60)</option>
+<option value="conjuntos">Nivel 0: Conjuntos + Bayes + Total + Contraejemplo + Libro + Tarea 2 (151)</option><option value="discreta">Nivel 1: Discretas + Contraejemplo (60)</option>
 <option value="continua">Nivel 2: Continuas + Contraejemplo (60)</option><option value="nivel25">Nivel 2.5: Reconocer + Contraejemplo (60)</option>
 <option value="nivel35">Nivel 3.5: Continuas + C + Contraejemplo (60)</option>
 <option value="reales_discretos">Nivel 4: Reales Discretos + Contraejemplo (60)</option><option value="reales_continuos">Nivel 5: Reales Continuos + Contraejemplo (60)</option>
 <option value="va_discreta">Nivel 6: VA Discretas + Contraejemplo (60)</option><option value="va_continua">Nivel 7: VA Continuas + Contraejemplo (60)</option>
 <option value="marginales">Nivel 8: Marginales + Contraejemplo (60)</option><option value="acumuladas">Nivel 9: Acumuladas + Contraejemplo (60)</option>
 <option value="maestro">👑 Maestro: 751 - TODOS + Rachas COD</option></select>
-<div class="seo"><b>¿Qué es Probaventura?</b><br>751 ejercicios sin repetir: Binomial, Poisson, Geométrica, Hipergeométrica, Binomial Negativa, VA discretas y continuas, Marginales, Acumuladas, Bayes, Probabilidad Total, Contraejemplos, Libro y Tarea 2.</div>
-<div class="footer"><b>Hecho por Christian Lagunes</b><p style="color:#1cb0f6;font-weight:800">v37 - 751 OPTIMIZADO + Tarea 2 + Fix \lt</p></div>
+<div class="seo"><b>¿Qué es Probaventura?</b><br>751 ejercicios sin repetir: Binomial, Poisson, Geométrica, Hipergeométrica, Binomial Negativa, VA discretas y continuas, Marginales, Acumuladas, Bayes, Probabilidad Total, Contraejemplos, Libro y Tarea 2 en Nivel 0.</div>
+<div class="footer"><b>Hecho por Christian Lagunes</b><p style="color:#1cb0f6;font-weight:800">v38 - 751 - Nivel 0 = 151 - Tarea 2 DENTRO de Nivel 0</p></div>
 <script>
 window.onerror=function(m){var p=document.getElementById('pregunta');if(p)p.textContent='Error: '+m;};
 var xp=0,racha=0;try{xp=parseInt(localStorage.getItem('xp'))||0;racha=parseInt(localStorage.getItem('racha'))||0;}catch(e){}
@@ -58,10 +57,10 @@ function binom(n,k,p){return comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k);}function
 function mez(a){return a.sort(function(){return Math.random()-0.5;});}
 function render(){try{if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false},{left:'$$',right:'$$',display:true}],throwOnError:false});}}catch(e){}}
 function mostrarPista(){el('ayudaBox').style.display='block';var b=el('btnPista');b.textContent='💡 PISTA: Solo formula';b.disabled=true;render();}
-var resp=0,opts=[],nivelActual='tarea2',esMaestro=false,respondido=false,idActual=-1,nivelRealActual='tarea2',yaContoFallo=false;
-function tamano(n){if(n==='conjuntos')return 121;if(n==='tarea2')return 30;return 60;}
-function getMazo(n){try{var m=JSON.parse(localStorage.getItem('mazo_'+n));if(m&&m.length)return m;}catch(e){}var a=[],T=tamano(n);for(var i=0;i<T;i++)a.push(i);return mez(a);}
-function sacarId(n){var T=tamano(n),m=getMazo(n),id=m.pop(),h=T-m.length;if(m.length===0){var a=[];for(var i=0;i<T;i++)a.push(i);try{localStorage.setItem('mazo_'+n,JSON.stringify(mez(a)));}catch(e){}el('banco').textContent='Vuelta completada! Mazo nuevo';}else{try{localStorage.setItem('mazo_'+n,JSON.stringify(m));}catch(e){}}el('contador').textContent='Ejercicio '+h+' / '+T+' - sin repetir';el('barra').style.width=(h*(100/T))+'%';return id;}
+var resp=0,opts=[],nivelActual='conjuntos',esMaestro=false,respondido=false,idActual=-1,nivelRealActual='conjuntos',yaContoFallo=false;
+function tamano(n){if(n==='conjuntos')return 151;return 60;}
+function getMazo(n){try{var m=JSON.parse(localStorage.getItem('mazo38_'+n));if(m&&m.length)return m;}catch(e){}var a=[],T=tamano(n);for(var i=0;i<T;i++)a.push(i);return mez(a);}
+function sacarId(n){var T=tamano(n),m=getMazo(n),id=m.pop(),h=T-m.length;if(m.length===0){var a=[];for(var i=0;i<T;i++)a.push(i);try{localStorage.setItem('mazo38_'+n,JSON.stringify(mez(a)));}catch(e){}el('banco').textContent='Vuelta completada! Mazo nuevo';}else{try{localStorage.setItem('mazo38_'+n,JSON.stringify(m));}catch(e){}}el('contador').textContent='Ejercicio '+h+' / '+T+' - sin repetir';el('barra').style.width=(h*(100/T))+'%';return id;}
 function cambiarNivel(){nivelActual=el('nivel').value;window.fallidasEsteNivel=0;siguienteSeguro();}
 function num(c){var s={};s[c]=true;var a=[c];while(a.length<4){var f=Math.round((c+(Math.random()-0.5)*0.4)*1000)/1000;if(f>=0&&f<=1&&!s[f]){s[f]=true;a.push(f);}}return a;}
 function numG(c){var a=[c],ds=[0.3,-0.3,0.5,-0.5,0.2,-0.2];for(var i=0;i<ds.length&&a.length<4;i++){var f=Math.round((c+ds[i])*100)/100;if(f>=0&&a.indexOf(f)===-1)a.push(f);}while(a.length<4)a.push(Math.round((c+1)*100)/100);return a;}
@@ -304,7 +303,7 @@ var LIBRO=[
 ['[34a] Si $A,B$ independientes, entonces $P[AB|C]=P[A|C]P[B|C]$ para cualquier $C$. ¿Verdadero?','Falso - Hay contraejemplo','Verdadero - Se puede demostrar','Verdadero - Se hereda','Independencia NO se hereda al condicionar'],
 ['[34b] Si $P[A|B]=P[B]$, entonces $A,B$ independientes. ¿Verdadero?','Falso - Hay contraejemplo','Verdadero - Se puede demostrar','Verdadero - Es definición','Independencia es $P[A|B]=P[A]$']
 ];
-// TAREA 2 - 30 del PDF, formato [P,C,O2,O3,A] o numérico con C número
+// TAREA 2 - 30 del PDF, AHORA DENTRO DE NIVEL 0 ids 121-150, formato [P,C,O2,O3,A]
 var TAREA2=[
 ['[T2-1a] ¿Es verdadera? $P(A\\cap B\\cap C)\\le P(A\\cap B)\\le P(A)$','Verdadera - Intersección contenida','Falsa - Puede ser mayor','Verdadera solo si independientes','$(A\\cap B\\cap C)\\subset(A\\cap B)\\subset A$'],
 ['[T2-1b] ¿Es verdadera? $P(A)\\le P(A\\cup B)\\le P(A\\cup B\\cup C)$','Verdadera - Unión crece','Falsa - Puede bajar','Verdadera solo si ajenos','$A\\subset(A\\cup B)\\subset(A\\cup B\\cup C)$'],
@@ -341,15 +340,15 @@ function siguiente(){
  respondido=false;yaContoFallo=false;var btn=el('btnSiguiente');btn.disabled=true;btn.textContent='SIGUIENTE ➜ 🔒';
  el('msg').textContent='';el('ayudaBox').style.display='none';var bp=el('btnPista');bp.textContent='💡 VER PISTA';bp.disabled=false;
  var P,A,C,T,O=[];esMaestro=(nivelActual==='maestro');var N=nivelActual;
- if(esMaestro){var pool=['tarea2','conjuntos','discreta','continua','nivel25','nivel35','reales_discretos','reales_continuos','va_discreta','va_continua','marginales','acumuladas'];N=pool[Math.floor(Math.random()*pool.length)];}
+ if(esMaestro){var pool=['conjuntos','discreta','continua','nivel25','nivel35','reales_discretos','reales_continuos','va_discreta','va_continua','marginales','acumuladas'];N=pool[Math.floor(Math.random()*pool.length)];}
  var id=sacarId(N);idActual=id;nivelRealActual=N;var v=id%5,cx=Math.floor(id/5)%10,tipo=id%5;
  var L=[['a','b','c'],['p','q','r'],['x','y','z'],['m','n','k'],['a','c','d'],['b','c','e'],['p','r','s'],['n','m','p'],['a','b','d'],['x','y','w']][cx];
- // --- TAREA 2 ---
- if(N==='tarea2'){T='NIVEL 0 - TAREA 2 📄';var e=TAREA2[id];P=e[0];A='Pista: '+e[4];if(typeof e[1]==='number'){C=e[1];O=num(C);}else{C=e[1];O=[C,e[2],e[3],'No se puede saber'];}
- // --- LIBRO ---
- }else if(N==='conjuntos'&&id>=110){var li=id-110,lb=LIBRO[li];T='NIVEL 0 - LIBRO 📖';P=lb[0];A='Pista: '+lb[4];if(typeof lb[1]==='number'){C=lb[1];O=num(C);}else{C=lb[1];O=[C,lb[2],lb[3],'No se puede saber'];}
+ // --- TAREA 2 DENTRO DE NIVEL 0: ids 121-150 ---
+ if(N==='conjuntos'&&id>=121){T='NIVEL 0 - TAREA 2 📄';var e=TAREA2[id-121];P=e[0];A='Pista: '+e[4];if(typeof e[1]==='number'){C=e[1];O=num(C);}else{C=e[1];O=[C,e[2],e[3],'No se puede saber'];}
+ // --- LIBRO: ids 110-120 ---
+ }else if(N==='conjuntos'&&id>=110&&id<121){var li=id-110,lb=LIBRO[li];T='NIVEL 0 - LIBRO 📖';P=lb[0];A='Pista: '+lb[4];if(typeof lb[1]==='number'){C=lb[1];O=num(C);}else{C=lb[1];O=[C,lb[2],lb[3],'No se puede saber'];}
  // --- CONTRAEJEMPLO (todas las tablas) ---
- }else if((N==='conjuntos'&&id>=100&&id<110)||(N!=='conjuntos'&&N!=='tarea2'&&id>=50)){
+ }else if((N==='conjuntos'&&id>=100&&id<110)||(N!=='conjuntos'&&id>=50)){
    var ci=N==='conjuntos'?id-100:id-50;var key=N==='conjuntos'?'conjuntos':(N==='reales_discretos'?'discreta':(N==='reales_continuos'?'continua':N));
    var ce=CONTRA[key];T='NIVEL '+N+' - CONTRAEJEMPLO ❌';if(N==='conjuntos')T='NIVEL 0 - CONTRAEJEMPLO ❌';if(N==='discreta')T='NIVEL 1 - CONTRAEJEMPLO ❌';if(N==='continua')T='NIVEL 2 - CONTRAEJEMPLO ❌';if(N==='nivel25')T='NIVEL 2.5 - CONTRAEJEMPLO ❌';if(N==='nivel35')T='NIVEL 3.5 - CONTRAEJEMPLO ❌';if(N==='reales_discretos')T='NIVEL 4 - CONTRAEJEMPLO ❌';if(N==='reales_continuos')T='NIVEL 5 - CONTRAEJEMPLO ❌';if(N==='va_discreta')T='NIVEL 6 - CONTRAEJEMPLO ❌';if(N==='va_continua')T='NIVEL 7 - CONTRAEJEMPLO ❌';if(N==='marginales')T='NIVEL 8 - CONTRAEJEMPLO ❌';if(N==='acumuladas')T='NIVEL 9 - CONTRAEJEMPLO ❌';
    P=ce[ci][0];C=ce[ci][1];O=[C,ce[ci][2],ce[ci][3],'No hay contraejemplo, es verdadera'];A='Pista: '+ce[ci][4];
@@ -371,7 +370,7 @@ function siguiente(){
      C=qB;O=num(C);
    }else{var li2=id-90;T='NIVEL 0 - BAYES / TOTAL [LITERAL]';var bl=[['Si $P(A)=a, P(B|A)=b, P(B|A^c)=c$. ¿$P(B)$ por Total?','$b\\cdot a + c\\cdot(1-a)$','$b\\cdot a$','$b+c$','Total = suma por casos'],['¿Fórmula Bayes $P(A|B)$?','$\\frac{P(B|A)\\cdot P(A)}{P(B)}$','$P(B|A)\\cdot P(A)$','$P(A)+P(B)$','Bayes voltea'],['¿Fórmula Total $P(B)$?','$P(B|A)P(A)+P(B|A^c)P(A^c)$','$P(B|A)P(A)$','$P(B|A)+P(B|A^c)$','Total'],['Si $P(B|A)=b, P(A)=a, P(B)=c$. ¿$P(A|B)$?','$b\\cdot a / c$','$b\\cdot a$','$c/b$','Bayes'],['Si $P(A)=a$. ¿$P(A^c)$ para Total?','$1-a$','$1+a$','$a$','Complemento'],['En Bayes, ¿qué es $P(B)$ denominador?','Probabilidad Total','Condicional','Marginal','Denominador = Total'],['Si $P(B|A)=b, P(A)=a$. ¿Numerador Bayes $P(A|B)$?','$b\\cdot a$','$b+a$','$b/a$','Numerador'],['Si hay 3 particiones $A_1,A_2,A_3$ con $a,b,c$. ¿$P(B)$?','$P(B|A_1)a+P(B|A_2)b+P(B|A_3)c$','$P(B|A_1)a$','$a+b+c$','Total 3 casos'],['Si $P(A|B)=a, P(B)=b$. ¿$P(A\\cap B)$?','$a\\cdot b$','$a+b$','$a/b$','Multiplicación'],['¿Cuándo usar Bayes?','Cuando te dan $P(B|A)$ y piden $P(A|B)$','Cuando son independientes','Cuando $P(A)=P(B)$','Voltear condicional']][li2];P=bl[0];C=bl[1];O=[C,bl[2],bl[3],'No se puede saber'];A='Pista: '+bl[4];}
  // --- LITERAL (id 40-49) ---
- }else if((N!=='tarea2'&&id>=40&&id<50)){
+ }else if((id>=40&&id<50)){
    var lit=id-40;var key2=N==='reales_discretos'?'discreta':(N==='reales_continuos'?'continua':N);var lt=LIT[key2];T='NIVEL '+N+' - [LITERAL]';if(N==='conjuntos')T='NIVEL 0 - CONJUNTOS [LITERAL]';if(N==='discreta')T='NIVEL 1 - DISCRETAS [LITERAL]';if(N==='continua')T='NIVEL 2 - CONTINUAS [LITERAL]';if(N==='nivel25')T='NIVEL 2.5 - RECONOCER [LITERAL]';if(N==='nivel35')T='NIVEL 3.5 - C [LITERAL]';if(N==='reales_discretos')T='NIVEL 4 - [LITERAL]';if(N==='reales_continuos')T='NIVEL 5 - [LITERAL]';if(N==='va_discreta')T='NIVEL 6 - [LITERAL]';if(N==='va_continua')T='NIVEL 7 - [LITERAL]';if(N==='marginales')T='NIVEL 8 - [LITERAL]';if(N==='acumuladas')T='NIVEL 9 - [LITERAL]';
    P=lt[lit][0];C=lt[lit][1];O=[C,lt[lit][2],lt[lit][3],'No se puede saber'];A='Pista: '+lt[lit][4];
  // --- GENERADORES BASE (id 0-39) ---
@@ -416,6 +415,6 @@ function siguiente(){
  opts.forEach(function(o){var b=document.createElement('button');b.className='opt';b.innerHTML=String(o);b.onclick=function(){if(respondido)return;respondido=true;if(String(o)===String(resp)){xp+=10;racha+=1;el('msg').innerHTML='<span class="good">✅ ¡BIEN, GÜEY! +10 XP 🎉</span>';b.style.background='#d9f99d';b.classList.add('pop');}else{racha=0;el('msg').innerHTML='<span class="bad">❌ NOP. Era: '+resp+'<br>Tranqui, revisa la pista.</span>';b.style.background='#fecaca';b.classList.add('shake');}guardar();el('btnSiguiente').disabled=false;el('btnSiguiente').textContent='SIGUIENTE ➜';render();};cont.appendChild(b);});
  guardar();render();
 }
-function resetear(){if(confirm('¿Resetear mazo de este nivel?')){try{localStorage.removeItem('mazo_'+nivelActual);}catch(e){}siguiente();}}
+function resetear(){if(confirm('¿Resetear mazo de este nivel?')){try{localStorage.removeItem('mazo38_'+nivelActual);}catch(e){}siguiente();}}
 guardar();siguiente();
 </script></body></html>
