@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Probaventura v39 - 751 Dinamico</title>
+<title>Probaventura v40 - 751 Dinamico</title>
 <meta name="description" content="Probaventura: 751 ejercicios sin repetir. Opcion multiple, escribe tu respuesta, verdadero/falso, completa la formula. Binomial, Poisson, Bayes, Total, VA, Marginales, Acumuladas, Tarea 2 en Nivel 0.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
@@ -49,7 +49,7 @@ select{width:100%;padding:12px;border-radius:12px;border:2px solid #e5e5e5;font-
 <option value="marginales">Nivel 8: Marginales + Contraejemplo (60)</option><option value="acumuladas">Nivel 9: Acumuladas + Contraejemplo (60)</option>
 <option value="maestro">👑 Maestro: 751 - TODOS + Rachas COD</option></select>
 <div class="seo"><b>¿Qué es Probaventura?</b><br>751 ejercicios sin repetir: 4 formas de responder como Duolingo - opción múltiple, escribe tu respuesta, verdadero/falso, completa la fórmula. Binomial, Poisson, Geométrica, Hipergeométrica, Binomial Negativa, VA, Marginales, Acumuladas, Bayes, Total, Contraejemplos, Libro y Tarea 2 en Nivel 0.</div>
-<div class="footer"><b>Hecho por Christian Lagunes</b><p style="color:#1cb0f6;font-weight:800">v39 - 751 - Nivel 0 = 151 - Dinámico Duolingo + Parse</p></div>
+<div class="footer"><b>Hecho por Christian Lagunes</b><p style="color:#1cb0f6;font-weight:800">v40 - 751 - Nivel 0 = 151 - Dinámico + Parse + Anidado</p></div>
 <script>
 window.onerror=function(m){var p=document.getElementById('pregunta');if(p)p.textContent='Error: '+m;};
 var xp=0,racha=0;try{xp=parseInt(localStorage.getItem('xp'))||0;racha=parseInt(localStorage.getItem('racha'))||0;}catch(e){}
@@ -61,11 +61,12 @@ function binom(n,k,p){return comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k);}function
 function mez(a){return a.sort(function(){return Math.random()-0.5;});}
 function render(){try{if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false},{left:'$$',right:'$$',display:true}],throwOnError:false});}}catch(e){}}
 function mostrarPista(){el('ayudaBox').style.display='block';var b=el('btnPista');b.textContent='💡 PISTA: Solo formula';b.disabled=true;render();}
-var resp=0,opts=[],nivelActual='conjuntos',esMaestro=false,respondido=false,idActual=-1,nivelRealActual='conjuntos',yaContoFallo=false,respReal='';
+var resp=0,opts=[],nivelActual='conjuntos',esMaestro=false,respondido=false,idActual=-1,nivelRealActual='conjuntos',yaContoFallo=false,respReal='',cadenaLibro=null;
 function tamano(n){if(n==='conjuntos')return 151;return 60;}
-function getMazo(n){try{var m=JSON.parse(localStorage.getItem('mazo39_'+n));if(m&&m.length)return m;}catch(e){}var a=[],T=tamano(n);for(var i=0;i<T;i++)a.push(i);return mez(a);}
-function sacarId(n){var T=tamano(n),m=getMazo(n),id=m.pop(),h=T-m.length;if(m.length===0){var a=[];for(var i=0;i<T;i++)a.push(i);try{localStorage.setItem('mazo39_'+n,JSON.stringify(mez(a)));}catch(e){}el('banco').textContent='Vuelta completada! Mazo nuevo';}else{try{localStorage.setItem('mazo39_'+n,JSON.stringify(m));}catch(e){}}el('contador').textContent='Ejercicio '+h+' / '+T+' - sin repetir';el('barra').style.width=(h*(100/T))+'%';return id;}
-function cambiarNivel(){nivelActual=el('nivel').value;window.fallidasEsteNivel=0;siguienteSeguro();}
+function getMazo(n){try{var m=JSON.parse(localStorage.getItem('mazo40_'+n));if(m&&m.length)return m;}catch(e){}var a=[],T=tamano(n);for(var i=0;i<T;i++)a.push(i);return mez(a);}
+function sacarId(n){var T=tamano(n),m=getMazo(n),id=m.pop(),h=T-m.length;if(m.length===0){var a=[];for(var i=0;i<T;i++)a.push(i);try{localStorage.setItem('mazo40_'+n,JSON.stringify(mez(a)));}catch(e){}el('banco').textContent='Vuelta completada! Mazo nuevo';}else{try{localStorage.setItem('mazo40_'+n,JSON.stringify(m));}catch(e){}}el('contador').textContent='Ejercicio '+h+' / '+T+' - sin repetir';el('barra').style.width=(h*(100/T))+'%';return id;}
+function sacarIdCadena(N){if(cadenaLibro!==null&&N==='conjuntos'){var fid=cadenaLibro;cadenaLibro=null;var m=getMazo(N);var idx=m.indexOf(fid);if(idx!==-1)m.splice(idx,1);try{localStorage.setItem('mazo40_'+N,JSON.stringify(m));}catch(e){}var T2=tamano(N);var h=T2-m.length;el('contador').textContent='Ejercicio '+h+' / '+T2+' - sin repetir (cadena)';el('barra').style.width=(h*(100/T2))+'%';return fid;}return sacarId(N);}
+function cambiarNivel(){cadenaLibro=null;nivelActual=el('nivel').value;window.fallidasEsteNivel=0;siguienteSeguro();}
 function num(c){var s={};s[c]=true;var a=[c];while(a.length<4){var f=Math.round((c+(Math.random()-0.5)*0.4)*1000)/1000;if(f>=0&&f<=1&&!s[f]){s[f]=true;a.push(f);}}return a;}
 function numG(c){var a=[c],ds=[0.3,-0.3,0.5,-0.5,0.2,-0.2];for(var i=0;i<ds.length&&a.length<4;i++){var f=Math.round((c+ds[i])*100)/100;if(f>=0&&a.indexOf(f)===-1)a.push(f);}while(a.length<4)a.push(Math.round((c+1)*100)/100);return a;}
 function intentarSiguiente(){if(!respondido){el('msg').innerHTML='<span class="bad">⚠️ Primero responde, güey. No te puedes saltar la pregunta.</span>';var b=el('btnSiguiente');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return;}siguiente();}
@@ -77,7 +78,6 @@ function esIgual(r,u){
   var n1=parseNum(r),n2=parseNum(u);
   if(!isNaN(n1)&&!isNaN(n2)&&String(r).trim()!==''&&String(u).trim()!=='')return Math.abs(n1-n2)<0.011;
   if(normalizar(r)===normalizar(u))return true;
-  // acepta sin $ y con * vs x, etc
   var a=normalizar(r).replace(/\*/g,'x'),b=normalizar(u).replace(/\*/g,'x');return a===b;
 }
 function comprobarInput(){
@@ -294,7 +294,7 @@ marginales:[
 ['Si $f_X(0)=a, f_X(1)=b$. ¿$a+b$?','$1$','$0$','$a$','Suma 1'],
 ['¿Fórmula condicional $f_{Y|X}$?','$f/f_X$','$f\\cdot f_X$','$\\sum f$','División'],
 ['Si $f(0,0)=a,f(0,1)=b,f(1,0)=c,f(1,1)=d$. ¿$f_X(1)$?','$c+d$','$a+b$','$a+c$','Fila 1'],
-['Si mismo. ¿$f_Y(1)$?','$b+d$','$a+b$','$c+d$','Columna 1']
+['Si $f(0,0)=a,f(0,1)=b,f(1,0)=c,f(1,1)=d$. ¿$f_Y(1)$?','$b+d$','$a+b$','$c+d$','Columna 1']
 ],
 acumuladas:[
 ['Si $F=x^a$. ¿Densidad $f$?','$ax^{a-1}$','$x^a$','$ax^a$','Derivada'],
@@ -310,17 +310,17 @@ acumuladas:[
 ]
 };
 var LIBRO=[
-['[1a] Urna 1: 1 negra, 1 dorada. Urna 2: 1 blanca, 1 dorada. Sacas 1 de cada una. ¿Espacio muestral?','{(Negra,Blanca), (Negra,Dorada), (Dorada,Blanca), (Dorada,Dorada)}','{(Negra), (Dorada), (Blanca)}','{(Negra,Dorada)}','Combina 2x2=4'],
-['[1b] Mismo experimento 2 urnas. ¿Cuántos eventos hay en total?','16 eventos (potencia de 4)','4 eventos','8 eventos','2^4=16'],
-['[1c] Mismas 2 urnas. ¿Prob de que ambas sean mismo color?','0.25','0.5','0.75','Solo (Dorada,Dorada) 1/4'],
-['[1d] Mismas 2 urnas. ¿Prob de que una sea verde?','0','0.25','0.5','No hay verde'],
+['[1a] Urna 1 tiene 1 bola negra y 1 bola dorada. Urna 2 tiene 1 bola blanca y 1 bola dorada. Sacas 1 bola de la Urna 1 Y 1 bola de la Urna 2. ¿Cuál es el espacio muestral completo?','{(Negra,Blanca), (Negra,Dorada), (Dorada,Blanca), (Dorada,Dorada)}','{(Negra), (Dorada), (Blanca)}','{(Negra,Dorada)}','Combina cada bola de Urna 1 con cada bola de Urna 2. 2x2=4'],
+['[1b] Urna 1 tiene 1 bola negra y 1 bola dorada. Urna 2 tiene 1 bola blanca y 1 bola dorada. Sacas 1 bola de cada urna. El espacio muestral tiene 4 resultados. ¿Cuántos eventos hay en total en el espacio de eventos?','16 eventos (potencia de 4)','4 eventos','8 eventos','Espacio de eventos = potencia. Si |Ω|=4, entonces 2^4=16'],
+['[1c] Urna 1 tiene 1 bola negra y 1 bola dorada. Urna 2 tiene 1 bola blanca y 1 bola dorada. Sacas 1 bola de cada urna. ¿Cuál es la probabilidad de que ambas bolas sean del mismo color?','0.25','0.5','0.75','Solo (Dorada,Dorada) es mismo color. 1 de 4'],
+['[1d] Urna 1 tiene 1 bola negra y 1 bola dorada. Urna 2 tiene 1 bola blanca y 1 bola dorada. Sacas 1 bola de cada urna. ¿Cuál es la probabilidad de que una de las bolas sea de color verde?','0','0.25','0.5','¡Trampa! No hay ninguna bola verde en ninguna urna. P=0'],
 ['[3] $A,B$ disjuntos, $P[A]=0.5$ y $P[A\\cup B]=0.6$. ¿$P[B]$?','0.1','0.6','1.1','$P(A\\cup B)=P(A)+P(B)$'],
 ['[5] Carro 6 bujías, 2 descompuestas. Sacas 2 sin reemplazo. ¿Prob justo las 2 descompuestas?','0.067','0.333','0.5','$\\binom{2}{2}/\\binom{6}{2}=1/15$'],
 ['[13] Si $P[A]=0$, entonces $P[AB]=0$. ¿Verdadero?','Verdadero - Se puede demostrar','Falso - Hay contraejemplo','Falso - Puede ser 1','$AB\\subset A$, $P(AB)\\le 0$'],
-['[30a] Si $P[A|B]>P[A]$, entonces $P[B|A]>P[B]$. ¿Verdadero?','Verdadero - Se puede demostrar','Falso - Hay contraejemplo','Falso - Es al revés','$P(AB)>P(A)P(B)$ divide entre $P(A)$'],
-['[30b] Si $P[A]>P[B]$, entonces $P[A|C]>P[B|C]$ para cualquier $C$. ¿Verdadero?','Falso - Hay contraejemplo','Verdadero - Se puede demostrar','Verdadero solo si $C$ independiente','Condicionar puede voltear'],
-['[34a] Si $A,B$ independientes, entonces $P[AB|C]=P[A|C]P[B|C]$ para cualquier $C$. ¿Verdadero?','Falso - Hay contraejemplo','Verdadero - Se puede demostrar','Verdadero - Se hereda','Independencia NO se hereda al condicionar'],
-['[34b] Si $P[A|B]=P[B]$, entonces $A,B$ independientes. ¿Verdadero?','Falso - Hay contraejemplo','Verdadero - Se puede demostrar','Verdadero - Es definición','Independencia es $P[A|B]=P[A]$']
+['[30a] Si $P[A|B]>P[A]$, entonces $P[B|A]>P[B]$. ¿Verdadero o falso?','Verdadero - Se puede demostrar','Falso - Hay contraejemplo','Falso - Es al revés','$P(AB)>P(A)P(B)$ divide entre $P(A)$'],
+['[30b] Si $P[A]>P[B]$, ¿siempre se cumple que $P[A|C]>P[B|C]$ para cualquier $C$?','Falso - Hay contraejemplo','Verdadero - Se puede demostrar','Verdadero solo si $C$ independiente','Condicionar puede voltear todo. Ejemplo: si $C$="ocurrió B", $P(B|C)=1$'],
+['[34a] Si $A,B$ independientes, ¿siempre $P[AB|C]=P[A|C]P[B|C]$ para cualquier $C$?','Falso - Hay contraejemplo','Verdadero - Se puede demostrar','Verdadero - Se hereda','Independencia NO se hereda al condicionar. Ejemplo: 2 monedas, $C$="salieron iguales"'],
+['[34b] Si $P[A|B]=P[B]$, ¿entonces $A,B$ son independientes?','Falso - Hay contraejemplo','Verdadero - Se puede demostrar','Verdadero - Es definición','Independencia es $P[A|B]=P[A]$, no $P[B]$. Ejemplo: $P(A)=0.6, P(B)=0.5$']
 ];
 var TAREA2=[
 ['[T2-1a] ¿Es verdadera? $P(A\\cap B\\cap C)\\le P(A\\cap B)\\le P(A)$','Verdadera - Intersección contenida','Falsa - Puede ser mayor','Verdadera solo si independientes','$(A\\cap B\\cap C)\\subset(A\\cap B)\\subset A$'],
@@ -331,16 +331,16 @@ var TAREA2=[
 ['[T2-1h] Si $A=B$, ¿$P(A\\Delta B)$?','0 - No hay nada en uno y no en otro','1 - Son iguales','$P(A)+P(B)$','$A-B=\\emptyset$'],
 ['[T2-1i] ¿Es verdadera? $P(A_1\\cap A_2)\\ge 1-P(A_1^c)-P(A_2^c)$','Verdadera - Bonferroni','Falsa - Siempre menor','Verdadera solo si independientes','De Morgan + unión'],
 ['[T2-51a] $A,B$ AJENOS, $P(A)=0.3, P(B)=0.4$. ¿$P(A\\cup B)$?',0.7,0.3,1,'Ajenos: $P(\\cup)=0.3+0.4$'],
-['[T2-51b] Mismos $A,B$ ajenos. ¿$P(A\\cap B)$?',0,0.12,0.7,'Ajenos: $\\cap=\\emptyset$'],
-['[T2-51c] Mismos ajenos. ¿$P(A^c\\cup B^c)$?',1,0.3,0.7,'De Morgan: $(A\\cap B)^c$, $1-0$'],
-['[T2-51d] Mismos ajenos. ¿$P(A^c\\cap B^c)$?',0.3,0.7,1,'De Morgan: $1-P(\\cup)=1-0.7$'],
-['[T2-51e] Mismos ajenos. ¿$P(A^c\\cap B)$?',0.4,0.3,0.6,'$P(B)-P(\\cap)=0.4-0$'],
-['[T2-51f] Mismos ajenos. ¿$P(A\\cap B^c)$?',0.3,0.4,0.7,'$P(A)-P(\\cap)=0.3-0$'],
+['[T2-51b] $A,B$ AJENOS, $P(A)=0.3, P(B)=0.4$. ¿$P(A\\cap B)$?',0,0.12,0.7,'Ajenos: $\\cap=\\emptyset$'],
+['[T2-51c] $A,B$ AJENOS, $P(A)=0.3, P(B)=0.4$. ¿$P(A^c\\cup B^c)$?',1,0.3,0.7,'De Morgan: $(A\\cap B)^c$, $1-0$'],
+['[T2-51d] $A,B$ AJENOS, $P(A)=0.3, P(B)=0.4$. ¿$P(A^c\\cap B^c)$?',0.3,0.7,1,'De Morgan: $1-P(\\cup)=1-0.7$'],
+['[T2-51e] $A,B$ AJENOS, $P(A)=0.3, P(B)=0.4$. ¿$P(A^c\\cap B)$?',0.4,0.3,0.6,'$P(B)-P(\\cap)=0.4-0$'],
+['[T2-51f] $A,B$ AJENOS, $P(A)=0.3, P(B)=0.4$. ¿$P(A\\cap B^c)$?',0.3,0.4,0.7,'$P(A)-P(\\cap)=0.3-0$'],
 ['[T2-52] ¿Es posible $P(A)=1/2, P(B)=1/4, P(A\\cap B)=1/3$?','No - $1/3$ mayor que $P(B)=1/4$','Sí es posible','Sí, si independientes','$\\cap\\subset B$, $P(\\cap)\\le P(B)$'],
 ['[T2-53a] $P(A)=p,P(B)=q,P(\\cap)=r$. ¿$P(A\\cap B^c)$?','$p-r$','$q-r$','$1-p-q+r$','$P(A)-P(\\cap)$'],
-['[T2-53b] Mismos $p,q,r$. ¿$P(A^c\\cap B)$?','$q-r$','$p-r$','$1-p-q+r$','$P(B)-P(\\cap)$'],
-['[T2-53c] Mismos $p,q,r$. ¿$P(A^c\\cap B^c)$?','$1-p-q+r$','$p-r$','$p+q-r$','$1-P(\\cup)=1-(p+q-r)$'],
-['[T2-53d] Mismos $p,q,r$. ¿$P(A\\Delta B)$?','$p+q-2r$','$p+q-r$','$p-q$','Fórmula 1g'],
+['[T2-53b] $P(A)=p,P(B)=q,P(\\cap)=r$. ¿$P(A^c\\cap B)$?','$q-r$','$p-r$','$1-p-q+r$','$P(B)-P(\\cap)$'],
+['[T2-53c] $P(A)=p,P(B)=q,P(\\cap)=r$. ¿$P(A^c\\cap B^c)$?','$1-p-q+r$','$p-r$','$p+q-r$','$1-P(\\cup)=1-(p+q-r)$'],
+['[T2-53d] $P(A)=p,P(B)=q,P(\\cap)=r$. ¿$P(A\\Delta B)$?','$p+q-2r$','$p+q-r$','$p-q$','Fórmula 1g'],
 ['[T2-56] Prob EXACTAMENTE UNO de $A$ o $B$ ocurra es:','$P(A)+P(B)-2P(A\\cap B)$','$P(A)+P(B)$','$P(A\\cup B)$','Exactamente uno = $\\Delta$'],
 ['[T2-102a] Demuestra: $P(A|B)=$ ¿cuánto?','$1-P(A^c|B)$','$1-P(A|B)$','$P(A^c|B)$','$(A\\cap B)\\cup(A^c\\cap B)=B$'],
 ['[T2-102b] Si $A_1\\subset A_2$, ¿$P(A_1|B)$ vs $P(A_2|B)$?','$P(A_1|B)\\le P(A_2|B)$','$P(A_1|B)\\ge P(A_2|B)$','$P(A_1|B)=P(A_2|B)$','Monotonía se hereda'],
@@ -359,10 +359,21 @@ function siguiente(){
  el('msg').textContent='';el('ayudaBox').style.display='none';var bp=el('btnPista');bp.textContent='💡 VER PISTA';bp.disabled=false;
  var P,A,C,T,O=[];esMaestro=(nivelActual==='maestro');var N=nivelActual;
  if(esMaestro){var pool=['conjuntos','discreta','continua','nivel25','nivel35','reales_discretos','reales_continuos','va_discreta','va_continua','marginales','acumuladas'];N=pool[Math.floor(Math.random()*pool.length)];}
- var id=sacarId(N);idActual=id;nivelRealActual=N;var v=id%5,cx=Math.floor(id/5)%10,tipo=id%5;
+ var id=sacarIdCadena(N);idActual=id;nivelRealActual=N;var v=id%5,cx=Math.floor(id/5)%10,tipo=id%5;
  var L=[['a','b','c'],['p','q','r'],['x','y','z'],['m','n','k'],['a','c','d'],['b','c','e'],['p','r','s'],['n','m','p'],['a','b','d'],['x','y','w']][cx];
  if(N==='conjuntos'&&id>=121){T='NIVEL 0 - TAREA 2 📄';var e=TAREA2[id-121];P=e[0];A='Pista: '+e[4];if(typeof e[1]==='number'){C=e[1];O=num(C);}else{C=e[1];O=[C,e[2],e[3],'No se puede saber'];}
- }else if(N==='conjuntos'&&id>=110&&id<121){var li=id-110,lb=LIBRO[li];T='NIVEL 0 - LIBRO 📖';P=lb[0];A='Pista: '+lb[4];if(typeof lb[1]==='number'){C=lb[1];O=num(C);}else{C=lb[1];O=[C,lb[2],lb[3],'No se puede saber'];}
+ }else if(N==='conjuntos'&&id>=110&&id<121){var li=id-110,lb=LIBRO[li];T='NIVEL 0 - LIBRO 📖';
+ if(li>=0&&li<=3) T+=' - Urnas Parte '+(li+1)+'/4 🔗';
+ if(li===7) T+=' - Parte 1/2 🔗';
+ if(li===8) T+=' - Parte 2/2 🔗';
+ if(li===9) T+=' - Parte 1/2 🔗';
+ if(li===10) T+=' - Parte 2/2 🔗';
+ if(li===0) cadenaLibro=111;
+ if(li===1) cadenaLibro=112;
+ if(li===2) cadenaLibro=113;
+ if(li===7) cadenaLibro=118;
+ if(li===9) cadenaLibro=120;
+ P=lb[0];A='Pista: '+lb[4];if(typeof lb[1]==='number'){C=lb[1];O=num(C);}else{C=lb[1];O=[C,lb[2],lb[3],'No se puede saber'];}
  }else if((N==='conjuntos'&&id>=100&&id<110)||(N!=='conjuntos'&&id>=50)){
    var ci=N==='conjuntos'?id-100:id-50;var key=N==='conjuntos'?'conjuntos':(N==='reales_discretos'?'discreta':(N==='reales_continuos'?'continua':N));
    var ce=CONTRA[key];T='NIVEL '+N+' - CONTRAEJEMPLO ❌';if(N==='conjuntos')T='NIVEL 0 - CONTRAEJEMPLO ❌';if(N==='discreta')T='NIVEL 1 - CONTRAEJEMPLO ❌';if(N==='continua')T='NIVEL 2 - CONTRAEJEMPLO ❌';if(N==='nivel25')T='NIVEL 2.5 - CONTRAEJEMPLO ❌';if(N==='nivel35')T='NIVEL 3.5 - CONTRAEJEMPLO ❌';if(N==='reales_discretos')T='NIVEL 4 - CONTRAEJEMPLO ❌';if(N==='reales_continuos')T='NIVEL 5 - CONTRAEJEMPLO ❌';if(N==='va_discreta')T='NIVEL 6 - CONTRAEJEMPLO ❌';if(N==='va_continua')T='NIVEL 7 - CONTRAEJEMPLO ❌';if(N==='marginales')T='NIVEL 8 - CONTRAEJEMPLO ❌';if(N==='acumuladas')T='NIVEL 9 - CONTRAEJEMPLO ❌';
@@ -455,6 +466,6 @@ function siguiente(){
  }
  guardar();render();
 }
-function resetear(){if(confirm('¿Resetear mazo de este nivel?')){try{localStorage.removeItem('mazo39_'+nivelActual);}catch(e){}siguiente();}}
+function resetear(){cadenaLibro=null;if(confirm('¿Resetear mazo de este nivel?')){try{localStorage.removeItem('mazo40_'+nivelActual);}catch(e){}siguiente();}}
 guardar();siguiente();
 </script></body></html>
